@@ -50,7 +50,7 @@ def read_neighbours(path: Path) -> pd.DataFrame:
         raise NeighbourDataError("Neighbour artifacts must use CSV format.")
 
     try:
-        neighbours = pd.read_csv(path)
+        neighbours = pd.read_csv(path, dtype={"seed_track_id": "string", "neighbour_track_id": "string"})
     except pd.errors.EmptyDataError as error:
         raise NeighbourDataError(
             "Neighbour artifact has no header. Expected seed and neighbour IDs."
