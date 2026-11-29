@@ -7,6 +7,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from timbrelio.choices import recommend
 from timbrelio.handoff import assemble
 from timbrelio.paper import paper
 from timbrelio.study import retrieval
@@ -50,6 +51,8 @@ class HandoffTests(unittest.TestCase):
             root = Path(tmp)
             fixture(root)
             runs = [root / name for name in ("Conventional", "OpenL3")]
+            choices = list(recommend(*runs))
+            self.assertEqual([(r[1], r[3]) for r in choices], [("baseline", "baseline")] * 2)
             bundle = root / "bundle"
             assemble(*runs, root / "manifest.csv", bundle, choices=root / "choices.csv")
             maps = pd.read_csv(bundle / "coordinates.csv", dtype={"track_id": str})

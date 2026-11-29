@@ -72,3 +72,29 @@ pdflatex. The paper includes paired retrieval and baseline tables, measured
 sensitivity variants, justified choices, rank-checked listening examples,
 participant completion and comments, timing medians and limitations.
 Review quotations, author credits and interpretation before submission.
+
+For the standard FMA archive layout, prepare the aligned feature inputs and
+manifest together, using the official two-header-row fma_metadata/tracks.csv:
+
+    python -m timbrelio.nick_features tracks.json raw-conventional.csv
+    python -m timbrelio.fma_inputs raw-conventional.csv raw-openl3.csv fma_metadata/tracks.csv prepared
+
+Use prepared/conventional.csv and prepared/openl3.csv as the study inputs,
+prepared/manifest.csv for the handoff, and the extracted fma_small directory
+as the audio root. The preparation step checks identical six-digit ID sets,
+restricts them to the Small subset, joins official genre_top, title and artist,
+and sorts both representations consistently. Missing top-level labels remain
+missing. It derives expected audio paths; the browser checks clip availability.
+
+To derive a reproducible starting decision from the observed grid:
+
+    python -m timbrelio.choices results/conventional-s42 results/openl3-s42 evidence/choices.csv
+
+The default map rule prioritizes five-neighbour overlap, then trustworthiness.
+The HDBSCAN rule requires a defined silhouette, maximizes it, then minimizes
+noise at equal silhouette. Exact ties prefer baseline. This is a stated project
+decision rule. Inspect ARI, coverage and the second seed before accepting it:
+a small silhouette improvement can coexist with substantially lower coverage.
+Edit the chosen run and reason together when those trade-offs warrant it.
+If all density configurations are ineligible the command stops; review the
+density grid before using HDBSCAN results in the final handoff.
