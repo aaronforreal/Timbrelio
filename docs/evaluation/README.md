@@ -35,3 +35,40 @@ Use CSV columns `participant,task,completed,seconds,assistance,comment`. Task ke
 Use the [official ISMIR LaTeX template](https://github.com/ismir/paper_templates/tree/master/2026/latex) and insert `report-sections.tex` after its abstract. The source covers methods, results to collect, and limitations. The final paper needs full conventional and OpenL3 runs, listened examples, extraction and browser timings from the respective components, and the observed classmate sessions. For browser timings, report app startup and repeated filter/selection latency separately, with machine, track count and warm/cold state.
 
 Generate the paper’s numeric tables with `python -m timbrelio.report results/conventional-s42 results/openl3-s42 evaluation-tables.tex`. The command checks matching track IDs, genre labels and configurations, then compares Precision@5 on the intersection of eligible seeds. Place the generated file beside the paper’s main TeX file and include it with `\input{evaluation-tables}` in the results section.
+
+## Browser handoff
+
+Run both studies on the same labelled IDs and seed. Prepare a CSV manifest with
+`track_id,audio_path` and optional `audio_status,artist,title`. Use the original
+zero-padded IDs and paths relative to the browser's audio root. Include every
+study track, leaving audio_path empty when unavailable. An example command is
+
+    python -m timbrelio.handoff results/conventional-s42 results/openl3-s42 manifest.csv bundle --clustering hdbscan --choices evidence/choices.csv
+
+Omit --choices for the baseline. Each map uses the selected UMAP coordinates
+and clustering labels joined by track ID. The bundle records both settings.
+Use the multi-projection browser with string-ID loading. Set
+TIMBRELIO_COORDINATES_PATH to bundle/coordinates.csv, TIMBRELIO_NEIGHBOURS_PATH
+to bundle/neighbours.csv and TIMBRELIO_AUDIO_ROOT to your audio root.
+Leave TIMBRELIO_OPENL3_NEIGHBOURS_PATH unset for the combined neighbour file.
+The starter on main accepts a single map; use a single baseline coordinate CSV there.
+
+## Build the observed evaluation paper
+
+Place the following UTF-8 CSVs in evidence/. Use anonymous participant codes.
+Keep raw observations and media outside the public repository.
+
+| File | Header and meaning |
+|---|---|
+| choices.csv | representation,umap_run,umap_reason,hdbscan_run,hdbscan_reason. One decision for each representation. Compare scores for baseline and its one-factor variants, then record the trade-off that justifies each selection. |
+| listening.csv | representation,seed_track_id,neighbour_track_id,assessment,observation. Audition the saved pair and describe the audible evidence. Include both useful and misleading assessments. |
+| sessions.csv | participant,task,completed,seconds,assistance,comment. Use the three task keys above and record one row per attempt. Remove identifying details from comments before generating a paper. |
+| timings.csv | operation,seconds,build,machine,track_count,state. Use extraction, startup, filter and selection. Record one measurement per row and identify the cache state. |
+
+    python -m timbrelio.paper results/conventional-s42 results/openl3-s42 evidence evaluation.tex
+
+Place evaluation.tex beside the course-approved ismir.sty and compile with
+pdflatex. The paper includes paired retrieval and baseline tables, measured
+sensitivity variants, justified choices, rank-checked listening examples,
+participant completion and comments, timing medians and limitations.
+Review quotations, author credits and interpretation before submission.
