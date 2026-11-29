@@ -18,11 +18,11 @@ jobs:
         run: python -c 'import umap, hdbscan, streamlit'
       - name: Test analysis and browser
         run: python -m pytest
-      - name: Fetch release of the ISMIR paper template
+      - name: Fetch the official ISMIR template repository
         uses: actions/checkout@v4
         with:
           repository: ismir/paper_templates
-          ref: 2026v1
+          ref: master
           path: template-source
           persist-credentials: false
       - name: Compile evaluation paper with synthetic test evidence
@@ -31,7 +31,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends texlive-latex-extra texlive-fonts-recommended
           export TEXDIR="$RUNNER_TEMP/evaluation-paper"
           mkdir -p "$TEXDIR"
-          cp -R template-source/2026/latex/. "$TEXDIR/"
+          cp -RL template-source/2026/latex/. "$TEXDIR/"
           PYTHONPATH=tests python - <<'PY'
           import os
           from pathlib import Path
