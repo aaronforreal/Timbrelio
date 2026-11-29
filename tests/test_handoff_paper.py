@@ -1,3 +1,4 @@
+import importlib.util
 import json
 import tempfile
 import unittest
@@ -64,3 +65,27 @@ class HandoffTests(unittest.TestCase):
             bad.to_csv(root / "listening.csv", index=False)
             with self.assertRaisesRegex(ValueError, "unique saved neighbour"):
                 paper(*runs, root)
+
+    @unittest.skipUnless(importlib.util.find_spec("umap")
+                         and importlib.util.find_spec("hdbscan"), "requires analysis extras")
+    def test_two_complete_studies_feed_bundle(self):
+        from timbrelio.study import study
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            ids = [f"{i:06d}" for i in range(36)]
+            for seed, name in enumerate(("Conventional", "OpenL3")):
+                data = pd.DataFrame(np.random.default_rng(seed).normal(size=(36, 5)))
+                data["track_id"] = ids
+                data["genre"] = ["A", "B"] * 18
+                source = root / f"{name}.csv"
+                data.to_csv(source, index=False)
+                study(source, root / name, name, 42)
+            manifest = root / "manifest.csv"
+            pd.DataFrame({"track_id": ids, "audio_path": [""] * 36}).to_csv(manifest, index=False)
+            bundle = root / "bundle"
+            assemble(root / "Conventional", root / "OpenL3", manifest, bundle)
+            maps = pd.read_csv(bundle / "coordinates.csv", dtype={"track_id": str})
+            self.assertEqual(len(maps), 4 * len(ids))
+            self.assertEqual(set(maps.track_id), set(ids))
+            self.assertEqual(len(pd.read_csv(bundle / "neighbours.csv")), 10 * len(ids))
