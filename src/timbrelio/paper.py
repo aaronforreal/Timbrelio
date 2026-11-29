@@ -35,6 +35,7 @@ def paper(conventional, openl3, evidence):
                 r"\usepackage{graphicx,url,color}",
                 r"\title{Evaluating Timbrelio for Content-Based Music Browsing}",
                 r"\oneauthor{Timbrelio project team}{University of Victoria}",
+                r"\def\authorname{Timbrelio project team}",
                 r"\begin{document}", r"\maketitle", r"\begin{abstract}",
                 "We evaluate music retrieval, projection, clustering, and browsing on aligned "
                 "Conventional and OpenL3 features. Listening observations and timed browsing "
