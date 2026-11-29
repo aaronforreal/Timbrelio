@@ -18,6 +18,28 @@ jobs:
         run: python -c 'import umap, hdbscan, streamlit'
       - name: Test analysis and browser
         run: python -m pytest
+      - name: Check out the combined browser with the FMA ID fix
+        uses: actions/checkout@v4
+        with:
+          ref: 34b18d8ec863d865466b7c25ce8c8d70f41aec40
+          path: browser-checkout
+          persist-credentials: false
+      - name: Exercise exported maps, neighbour ranks and playback controls
+        run: |
+          export SMOKE_DIR="$RUNNER_TEMP/browser-evaluation"
+          mkdir -p "$SMOKE_DIR"
+          PYTHONPATH=tests python - <<'PYTHON'
+          import os
+          from pathlib import Path
+          from test_handoff_paper import fixture
+          from timbrelio.handoff import assemble
+
+          folder = Path(os.environ["SMOKE_DIR"])
+          fixture(folder)
+          assemble(folder / "Conventional", folder / "OpenL3", folder / "manifest.csv", folder / "bundle")
+          PYTHON
+          cd browser-checkout
+          PYTHONPATH="$PWD/src" python ../tests/integration/check_evaluation_browser.py "$SMOKE_DIR/bundle" "$SMOKE_DIR"
       - name: Fetch the official ISMIR template repository
         uses: actions/checkout@v4
         with:
