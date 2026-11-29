@@ -32,6 +32,7 @@ def required(row, field):
 
 def paper(conventional, openl3, evidence):
     sections = [r"\documentclass{article}", r"\usepackage[T1]{fontenc}", r"\usepackage{ismir}",
+                r"\usepackage{graphicx,url,color}",
                 r"\title{Evaluating Timbrelio for Content-Based Music Browsing}",
                 r"\oneauthor{Timbrelio project team}{University of Victoria}",
                 r"\begin{document}", r"\maketitle", r"\begin{abstract}",

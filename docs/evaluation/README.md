@@ -32,7 +32,7 @@ Use CSV columns `participant,task,completed,seconds,assistance,comment`. Task ke
 
 ## Paper and outstanding evidence
 
-Use the [official ISMIR LaTeX template](https://github.com/ismir/paper_templates/tree/master/2026/latex) and insert `report-sections.tex` after its abstract. The source covers methods, results to collect, and limitations. The final paper needs full conventional and OpenL3 runs, listened examples, extraction and browser timings from the respective components, and the observed classmate sessions. For browser timings, report app startup and repeated filter/selection latency separately, with machine, track count and warm/cold state.
+Use the [official ISMIR LaTeX template](https://github.com/ismir/paper_templates_archive/tree/6895566a4fe81248e60896badf673af54ee9c698/2026/latex) and insert `report-sections.tex` after its abstract. The source covers methods, results to collect, and limitations. The final paper needs full conventional and OpenL3 runs, listened examples, extraction and browser timings from the respective components, and the observed classmate sessions. For browser timings, report app startup and repeated filter/selection latency separately, with machine, track count and warm/cold state.
 
 Generate the paper’s numeric tables with `python -m timbrelio.report results/conventional-s42 results/openl3-s42 evaluation-tables.tex`. The command checks matching track IDs, genre labels and configurations, then compares Precision@5 on the intersection of eligible seeds. Place the generated file beside the paper’s main TeX file and include it with `\input{evaluation-tables}` in the results section.
 
@@ -67,7 +67,7 @@ Keep raw observations and media outside the public repository.
 
     python -m timbrelio.paper results/conventional-s42 results/openl3-s42 evidence evaluation.tex
 
-Place evaluation.tex beside the course-approved ismir.sty and compile with
+Place evaluation.tex inside the full course-approved template directory (including its figures) and compile with
 pdflatex. The paper includes paired retrieval and baseline tables, measured
 sensitivity variants, justified choices, rank-checked listening examples,
 participant completion and comments, timing medians and limitations.

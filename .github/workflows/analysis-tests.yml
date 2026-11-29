@@ -21,8 +21,8 @@ jobs:
       - name: Fetch the official ISMIR template repository
         uses: actions/checkout@v4
         with:
-          repository: ismir/paper_templates
-          ref: master
+          repository: ismir/paper_templates_archive
+          ref: 6895566a4fe81248e60896badf673af54ee9c698
           path: template-source
           persist-credentials: false
       - name: Compile evaluation paper with synthetic test evidence
