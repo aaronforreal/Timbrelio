@@ -206,6 +206,31 @@ def test_selected_track_shows_five_saved_neighbours(monkeypatch):
     )
 
 
+def test_custom_coordinates_without_neighbours_do_not_get_demo_rankings(monkeypatch, tmp_path):
+    artifact = tmp_path / "custom.csv"
+    artifact.write_text("track_id,x,y,title\nTRK-0001,0,0,Custom seed\n", encoding="utf-8")
+    monkeypatch.setenv("TIMBRELIO_COORDINATES_PATH", str(artifact))
+    monkeypatch.delenv("TIMBRELIO_NEIGHBOURS_PATH", raising=False)
+    app = AppTest.from_file("app.py", default_timeout=15)
+    app.session_state["selected_track_id"] = "TRK-0001"
+    app.run()
+    assert not app.exception
+    assert app.subheader[0].value == "Custom seed"
+    assert any("Saved neighbours are not configured" in i.value for i in app.info)
+    assert not any(c.value.startswith("RANK ") for c in app.caption)
+
+
+def test_absolute_bundled_map_still_gets_sample_neighbours(monkeypatch):
+    from pathlib import Path
+    monkeypatch.setenv("TIMBRELIO_COORDINATES_PATH", str(Path("data/sample_coordinates.csv").resolve()))
+    monkeypatch.delenv("TIMBRELIO_NEIGHBOURS_PATH", raising=False)
+    app = AppTest.from_file("app.py", default_timeout=15)
+    app.session_state["selected_track_id"] = "TRK-0001"
+    app.run()
+    assert not app.exception
+    assert sum(c.value.startswith("RANK ") for c in app.caption) == 5
+
+
 def test_missing_neighbour_artifact_is_recoverable(monkeypatch, tmp_path):
     monkeypatch.delenv("TIMBRELIO_COORDINATES_PATH", raising=False)
     monkeypatch.setenv(
