@@ -73,7 +73,7 @@ def configured_comparison_paths() -> dict[str, Path | None]:
 
     conventional = os.environ.get("TIMBRELIO_NEIGHBOURS_PATH")
     openl3 = os.environ.get("TIMBRELIO_OPENL3_NEIGHBOURS_PATH")
-    sample_coordinates = configured_coordinates_path() == DEFAULT_COORDINATES_PATH
+    sample_coordinates = configured_coordinates_path().resolve() == DEFAULT_COORDINATES_PATH.resolve()
     return {
         "Conventional": Path(conventional) if conventional else (
             DEFAULT_NEIGHBOURS_PATH if sample_coordinates else None
@@ -82,6 +82,14 @@ def configured_comparison_paths() -> dict[str, Path | None]:
             DEFAULT_OPENL3_NEIGHBOURS_PATH if sample_coordinates else None
         ),
     }
+
+
+def is_sample_neighbours(path: Path | None) -> bool:
+    """Recognize bundled results independently of relative or absolute spelling."""
+
+    return path is not None and path.resolve() in (
+        DEFAULT_NEIGHBOURS_PATH.resolve(), DEFAULT_OPENL3_NEIGHBOURS_PATH.resolve()
+    )
 
 
 def render_track_details(details: TrackDetails) -> None:
@@ -193,7 +201,7 @@ def render_representation_comparison(
     )
     paths = configured_comparison_paths()
     includes_synthetic = any(
-        path in (DEFAULT_NEIGHBOURS_PATH, DEFAULT_OPENL3_NEIGHBOURS_PATH)
+        is_sample_neighbours(path)
         for path in paths.values()
     )
     if includes_synthetic:
@@ -229,9 +237,7 @@ def render_representation_comparison(
         with column:
             st.subheader(representation)
             st.caption(f"Seed: {seed.track_id}")
-            if paths[representation] in (
-                DEFAULT_NEIGHBOURS_PATH, DEFAULT_OPENL3_NEIGHBOURS_PATH
-            ):
+            if is_sample_neighbours(paths[representation]):
                 st.caption("Synthetic sample neighbour list")
             if representation in failures:
                 st.warning(

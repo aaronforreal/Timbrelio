@@ -1,4 +1,5 @@
 import wave
+from pathlib import Path
 
 import pytest
 from streamlit.testing.v1 import AppTest
@@ -185,16 +186,20 @@ def test_uniqueness_depends_on_opposite_list_completeness(monkeypatch, tmp_path)
     assert sum(m.value == "Overlap unknown: other list incomplete" for m in app.markdown) == 5
 
 
-def test_mixed_sources_label_the_overlap_summary(monkeypatch, tmp_path):
+@pytest.mark.parametrize("explicit_sample", [False, True])
+def test_mixed_sources_label_the_overlap_summary(monkeypatch, tmp_path, explicit_sample):
     saved = tmp_path / "custom-openl3.csv"
     saved.write_text(
         "seed_track_id,representation,neighbour_track_id,rank,distance\n"
         "TRK-0001,OpenL3,TRK-0006,1,0.2\n"
     )
     monkeypatch.setenv("TIMBRELIO_OPENL3_NEIGHBOURS_PATH", str(saved))
+    if explicit_sample:
+        monkeypatch.setenv("TIMBRELIO_NEIGHBOURS_PATH", str(Path("data/sample_neighbours.csv").resolve()))
     app = comparison_app()
     assert any(m.value == "Shared neighbours: 1 (includes synthetic sample results)" for m in app.markdown)
     assert any("Comparison includes synthetic sample neighbours" in i.value for i in app.info)
+    assert sum(c.value == "Synthetic sample neighbour list" for c in app.caption) == 1
 
 
 def test_malformed_combined_file_explains_both_lists_unavailable(monkeypatch, tmp_path):
