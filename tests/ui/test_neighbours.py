@@ -9,6 +9,7 @@ from timbrelio.ui.neighbours import (
     read_neighbours,
 )
 from timbrelio.ui.track import UNAVAILABLE_VALUE
+from timbrelio.ui.data import read_coordinates
 
 
 def write_neighbours(path: Path, rows: str, metric: str = "distance") -> None:
@@ -39,6 +40,28 @@ def test_read_neighbours_accepts_saved_distance_results(tmp_path):
     assert "distance" in neighbours
     assert neighbours.loc[0, "rank"] == 1
     assert neighbours.loc[0, "distance"] == pytest.approx(0.125)
+
+
+@pytest.mark.parametrize("extra", ["", "EXTRA,2,2,Other\n"])
+def test_csv_ids_keep_padding_through_seed_lookup_and_metadata_join(tmp_path, extra):
+    coordinates = tmp_path / "coordinates.csv"
+    coordinates.write_text(
+        "track_id,x,y,title\n000001,0,0,Seed\n000002,1,1,Neighbour\n" + extra,
+        encoding="utf-8",
+    )
+    artifact = tmp_path / "neighbours.csv"
+    write_neighbours(artifact, "000001,Conventional,000002,1,0.1\n")
+    saved = read_neighbours(artifact)
+    assert saved.loc[0, "seed_track_id"] == "000001"
+    assert saved.loc[0, "neighbour_track_id"] == "000002"
+    results = neighbours_for_seed(
+        saved, read_coordinates(coordinates),
+        seed_track_id="000001", representation="Conventional",
+    )
+    assert len(results) == 1
+    assert results[0].track_id == "000002"
+    assert results[0].title == "Neighbour"
+    assert results[0].on_map
 
 
 def test_similarity_metric_is_preserved_for_display(tmp_path):

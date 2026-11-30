@@ -164,6 +164,8 @@ def _has_valid_audio_header(path: Path) -> bool:
                     audio.getnchannels() > 0
                     and audio.getframerate() > 0
                     and audio.getnframes() > 0
+                    and len(audio.readframes(1))
+                    == audio.getnchannels() * audio.getsampwidth()
                 )
         except (EOFError, wave.Error):
             return False
