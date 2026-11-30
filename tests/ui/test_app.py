@@ -2,6 +2,7 @@ import json
 import wave
 
 from streamlit.testing.v1 import AppTest
+import pytest
 
 
 def write_wav(path):
@@ -405,4 +406,21 @@ def test_app_reports_artifact_without_supported_projection(monkeypatch, tmp_path
     assert not app.exception
     assert "no supported PCA or UMAP" in app.warning[0].value
     assert len(app.get("plotly_chart")) == 0
+
+
+@pytest.mark.parametrize("unsupported", ["", "t-SNE"])
+def test_app_reaches_supported_map_in_another_representation(monkeypatch, tmp_path, unsupported):
+    artifact = tmp_path / "mixed.csv"
+    artifact.write_text(
+        "track_id,representation,projection,x,y\n"
+        f"CONV,Conventional,{unsupported},0,0\n"
+        "OPEN,OpenL3,PCA,1,2\n", encoding="utf-8"
+    )
+    monkeypatch.setenv("TIMBRELIO_COORDINATES_PATH", str(artifact))
+    app = AppTest.from_file("app.py", default_timeout=15).run()
+    assert not app.exception
+    assert app.radio(key="map_projection").value == "PCA"
+    assert len(app.get("plotly_chart")) == 1
+    assert any("OpenL3" in c.value for c in app.caption)
+    assert not app.warning
 

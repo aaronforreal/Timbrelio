@@ -362,7 +362,12 @@ def main() -> None:
     )
 
 
-    representations = sorted_options(coordinates["representation"])
+    supported_coordinates = coordinates.loc[
+        coordinates["projection"].isin(("PCA", "UMAP"))
+    ]
+    representations = sorted_options(
+        (supported_coordinates if not supported_coordinates.empty else coordinates)["representation"]
+    )
     genres = sorted_options(coordinates["genre"])
     clusters = sorted_options(coordinates["cluster"])
     default_representation_name = default_representation(representations)
