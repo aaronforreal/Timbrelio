@@ -2,6 +2,7 @@ import json
 import wave
 
 from streamlit.testing.v1 import AppTest
+import pytest
 
 
 def write_wav(path):
@@ -206,6 +207,31 @@ def test_selected_track_shows_five_saved_neighbours(monkeypatch):
     )
 
 
+def test_custom_coordinates_without_neighbours_do_not_get_demo_rankings(monkeypatch, tmp_path):
+    artifact = tmp_path / "custom.csv"
+    artifact.write_text("track_id,x,y,title\nTRK-0001,0,0,Custom seed\n", encoding="utf-8")
+    monkeypatch.setenv("TIMBRELIO_COORDINATES_PATH", str(artifact))
+    monkeypatch.delenv("TIMBRELIO_NEIGHBOURS_PATH", raising=False)
+    app = AppTest.from_file("app.py", default_timeout=15)
+    app.session_state["selected_track_id"] = "TRK-0001"
+    app.run()
+    assert not app.exception
+    assert app.subheader[0].value == "Custom seed"
+    assert any("Saved neighbours are not configured" in i.value for i in app.info)
+    assert not any(c.value.startswith("RANK ") for c in app.caption)
+
+
+def test_absolute_bundled_map_still_gets_sample_neighbours(monkeypatch):
+    from pathlib import Path
+    monkeypatch.setenv("TIMBRELIO_COORDINATES_PATH", str(Path("data/sample_coordinates.csv").resolve()))
+    monkeypatch.delenv("TIMBRELIO_NEIGHBOURS_PATH", raising=False)
+    app = AppTest.from_file("app.py", default_timeout=15)
+    app.session_state["selected_track_id"] = "TRK-0001"
+    app.run()
+    assert not app.exception
+    assert sum(c.value.startswith("RANK ") for c in app.caption) == 5
+
+
 def test_missing_neighbour_artifact_is_recoverable(monkeypatch, tmp_path):
     monkeypatch.delenv("TIMBRELIO_COORDINATES_PATH", raising=False)
     monkeypatch.setenv(
@@ -380,4 +406,21 @@ def test_app_reports_artifact_without_supported_projection(monkeypatch, tmp_path
     assert not app.exception
     assert "no supported PCA or UMAP" in app.warning[0].value
     assert len(app.get("plotly_chart")) == 0
+
+
+@pytest.mark.parametrize("unsupported", ["", "t-SNE"])
+def test_app_reaches_supported_map_in_another_representation(monkeypatch, tmp_path, unsupported):
+    artifact = tmp_path / "mixed.csv"
+    artifact.write_text(
+        "track_id,representation,projection,x,y\n"
+        f"CONV,Conventional,{unsupported},0,0\n"
+        "OPEN,OpenL3,PCA,1,2\n", encoding="utf-8"
+    )
+    monkeypatch.setenv("TIMBRELIO_COORDINATES_PATH", str(artifact))
+    app = AppTest.from_file("app.py", default_timeout=15).run()
+    assert not app.exception
+    assert app.radio(key="map_projection").value == "PCA"
+    assert len(app.get("plotly_chart")) == 1
+    assert any("OpenL3" in c.value for c in app.caption)
+    assert not app.warning
 

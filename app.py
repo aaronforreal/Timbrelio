@@ -8,7 +8,8 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 
-from timbrelio.ui.data import CoordinateDataError, read_coordinates
+from timbrelio.ui.artifacts import load_coordinates, load_neighbours
+from timbrelio.ui.data import CoordinateDataError
 from timbrelio.ui.filters import (
     default_representation,
     filter_coordinates,
@@ -21,7 +22,6 @@ from timbrelio.ui.neighbours import (
     NeighbourDataError,
     NeighbourResult,
     neighbours_for_seed,
-    read_neighbours,
 )
 from timbrelio.ui.playback import PlaybackRow, comparison_playback_rows
 from timbrelio.ui.representation import compare_neighbours
@@ -51,22 +51,6 @@ CLUSTER_FILTER_KEY = "map_clusters"
 PROJECTION_KEY = "map_projection"
 
 
-@st.cache_data(show_spinner=False)
-def load_coordinates(path: str, modified_at: int | None):
-    """Load an immutable coordinate artifact once per path and file change."""
-
-    del modified_at
-    return read_coordinates(Path(path))
-
-
-@st.cache_data(show_spinner=False)
-def load_neighbours(path: str, modified_at: int | None):
-    """Load immutable, precomputed neighbour results once per file change."""
-
-    del modified_at
-    return read_neighbours(Path(path))
-
-
 def configured_coordinates_path() -> Path:
     """Return the configured artifact path or the bundled sample."""
 
@@ -79,10 +63,15 @@ def configured_audio_root() -> Path:
     return Path(os.environ.get("TIMBRELIO_AUDIO_ROOT", DEFAULT_AUDIO_ROOT))
 
 
-def configured_neighbours_path() -> Path:
-    """Return the configured saved-neighbour artifact or bundled sample."""
+def configured_neighbours_path() -> Path | None:
+    """Use sample neighbours only with the bundled coordinate artifact."""
 
-    return Path(os.environ.get("TIMBRELIO_NEIGHBOURS_PATH", DEFAULT_NEIGHBOURS_PATH))
+    configured = os.environ.get("TIMBRELIO_NEIGHBOURS_PATH")
+    if configured:
+        return Path(configured)
+    if configured_coordinates_path().resolve() == DEFAULT_COORDINATES_PATH.resolve():
+        return DEFAULT_NEIGHBOURS_PATH
+    return None
 
 
 def configured_comparison_paths() -> dict[str, Path | None]:
@@ -90,7 +79,7 @@ def configured_comparison_paths() -> dict[str, Path | None]:
 
     conventional = os.environ.get("TIMBRELIO_NEIGHBOURS_PATH")
     openl3 = os.environ.get("TIMBRELIO_OPENL3_NEIGHBOURS_PATH")
-    sample_coordinates = configured_coordinates_path() == DEFAULT_COORDINATES_PATH
+    sample_coordinates = configured_coordinates_path().resolve() == DEFAULT_COORDINATES_PATH.resolve()
     return {
         "Conventional": Path(conventional) if conventional else (
             DEFAULT_NEIGHBOURS_PATH if sample_coordinates else None
@@ -99,6 +88,14 @@ def configured_comparison_paths() -> dict[str, Path | None]:
             DEFAULT_OPENL3_NEIGHBOURS_PATH if sample_coordinates else None
         ),
     }
+
+
+def is_sample_neighbours(path: Path | None) -> bool:
+    """Recognize bundled results independently of relative or absolute spelling."""
+
+    return path is not None and path.resolve() in (
+        DEFAULT_NEIGHBOURS_PATH.resolve(), DEFAULT_OPENL3_NEIGHBOURS_PATH.resolve()
+    )
 
 
 def render_track_details(details: TrackDetails) -> None:
@@ -208,20 +205,20 @@ def render_representation_comparison(
         "Metric values are shown as saved, to three decimal places. "
         "Their scales may differ between representations."
     )
-    if (
-        configured_coordinates_path() == DEFAULT_COORDINATES_PATH
-        and "TIMBRELIO_NEIGHBOURS_PATH" not in os.environ
-        and "TIMBRELIO_OPENL3_NEIGHBOURS_PATH" not in os.environ
-    ):
-        st.info("Synthetic sample neighbour lists; these are not FMA retrieval results.")
     paths = configured_comparison_paths()
+    includes_synthetic = any(
+        is_sample_neighbours(path)
+        for path in paths.values()
+    )
+    if includes_synthetic:
+        st.info("Comparison includes synthetic sample neighbours; these are not FMA retrieval results.")
     results: dict[str, list[NeighbourResult]] = {}
     failures: set[str] = set()
     for representation, path in paths.items():
         try:
             if path is None:
                 raise NeighbourDataError("No neighbour artifact configured.")
-            saved = load_neighbours(str(path), path.stat().st_mtime_ns)
+            saved = load_neighbours(path)
             results[representation] = neighbours_for_seed(
                 saved, coordinates,
                 seed_track_id=seed.track_id, representation=representation,
@@ -232,7 +229,8 @@ def render_representation_comparison(
 
     overlap = compare_neighbours(results["Conventional"], results["OpenL3"])
     if all(results.values()):
-        st.write(f"Shared neighbours: {len(overlap.shared)}")
+        source_note = " (includes synthetic sample results)" if includes_synthetic else ""
+        st.write(f"Shared neighbours: {len(overlap.shared)}{source_note}")
     else:
         st.info("Overlap is incomplete because one or both saved lists are unavailable.")
 
@@ -245,14 +243,13 @@ def render_representation_comparison(
         with column:
             st.subheader(representation)
             st.caption(f"Seed: {seed.track_id}")
-            if paths[representation] in (
-                DEFAULT_NEIGHBOURS_PATH, DEFAULT_OPENL3_NEIGHBOURS_PATH
-            ):
+            if is_sample_neighbours(paths[representation]):
                 st.caption("Synthetic sample neighbour list")
             if representation in failures:
                 st.warning(
                     f"{representation} saved neighbours could not be loaded. "
-                    "Check the configured CSV artifact."
+                    "Check the configured CSV artifact. A malformed row invalidates "
+                    "the entire file; a shared combined file affects both lists."
                 )
                 continue
             side = results[representation]
@@ -262,6 +259,8 @@ def render_representation_comparison(
             if len(side) < RESULT_LIMIT:
                 st.warning(f"Only {len(side)} of {RESULT_LIMIT} saved neighbours are available.")
             rows = comparison_playback_rows(seed, side, coordinates, configured_audio_root())
+            other_representation = "OpenL3" if representation == "Conventional" else "Conventional"
+            other_side = results[other_representation]
             for result, row in zip(side, rows[1:], strict=True):
                 with st.container(border=True):
                     st.caption(f"RANK {result.rank} · {result.track_id}")
@@ -270,8 +269,10 @@ def render_representation_comparison(
                     st.caption(f"{result.metric_name.title()} {result.metric_value:.3f}")
                     if result.track_id in overlap.shared:
                         st.write("Shared by both representations")
-                    elif all(results.values()):
+                    elif len(other_side) == RESULT_LIMIT:
                         st.write(f"Only in {representation} results")
+                    elif all(results.values()):
+                        st.write("Overlap unknown: other list incomplete")
                     else:
                         st.write("Overlap unknown: other list unavailable")
                     render_audio_control(row, namespace=f"{representation}-")
@@ -335,10 +336,7 @@ def main() -> None:
     )
 
     try:
-        modified_at = (
-            coordinates_path.stat().st_mtime_ns if coordinates_path.exists() else None
-        )
-        coordinates = load_coordinates(str(coordinates_path), modified_at)
+        coordinates = load_coordinates(coordinates_path)
     except (CoordinateDataError, FileNotFoundError, OSError) as error:
         st.error("The coordinate map could not be loaded.", icon="⚠️")
         st.markdown(
@@ -364,7 +362,12 @@ def main() -> None:
     )
 
 
-    representations = sorted_options(coordinates["representation"])
+    supported_coordinates = coordinates.loc[
+        coordinates["projection"].isin(("PCA", "UMAP"))
+    ]
+    representations = sorted_options(
+        (supported_coordinates if not supported_coordinates.empty else coordinates)["representation"]
+    )
     genres = sorted_options(coordinates["genre"])
     clusters = sorted_options(coordinates["cluster"])
     default_representation_name = default_representation(representations)
@@ -504,7 +507,11 @@ def main() -> None:
         },
     )
     event_track_id = selected_track_id_from_event(selection_event)
-    if event_track_id is not None and event_track_id != selected_track_id:
+    if (
+        event_track_id is not None
+        and event_track_id != selected_track_id
+        and filtered_coordinates["track_id"].eq(event_track_id).any()
+    ):
         st.session_state[SELECTED_TRACK_KEY] = event_track_id
         st.session_state.pop(HIGHLIGHTED_NEIGHBOUR_KEY, None)
         st.rerun()
@@ -533,14 +540,13 @@ def main() -> None:
         render_representation_comparison(details, filtered_coordinates)
         return
 
+    if neighbours_path is None:
+        st.info("Saved neighbours are not configured. Set TIMBRELIO_NEIGHBOURS_PATH for this map.")
+        render_comparison_playback(details, [], coordinates)
+        return
+
     try:
-        neighbours_modified_at = (
-            neighbours_path.stat().st_mtime_ns if neighbours_path.exists() else None
-        )
-        neighbours = load_neighbours(
-            str(neighbours_path),
-            neighbours_modified_at,
-        )
+        neighbours = load_neighbours(neighbours_path)
     except (NeighbourDataError, FileNotFoundError, OSError) as error:
         st.warning("Saved neighbours could not be loaded.", icon="⚠️")
         st.caption(str(error))
