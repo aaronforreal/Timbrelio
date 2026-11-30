@@ -279,6 +279,7 @@ def main() -> None:
 
     if neighbours_path is None:
         st.info("Saved neighbours are not configured. Set TIMBRELIO_NEIGHBOURS_PATH for this map.")
+        render_comparison_playback(details, [], coordinates)
         return
 
     try:
