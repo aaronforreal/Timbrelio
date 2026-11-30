@@ -1,6 +1,7 @@
 import wave
 
 import pandas as pd
+import pytest
 
 from timbrelio.ui.track import (
     DEFAULT_REPRESENTATION,
@@ -103,3 +104,21 @@ def test_missing_corrupt_and_declared_unavailable_audio_are_recoverable(tmp_path
     assert not declared.available
     assert "could not be played" in corrupt.message
     assert "marked as unavailable" in declared.message
+
+
+@pytest.mark.parametrize("payload_bytes", [0, 1])
+def test_wav_without_a_complete_frame_is_unavailable(tmp_path, payload_bytes):
+    clip = tmp_path / "truncated.wav"
+    write_wav(clip)
+    content = clip.read_bytes()
+    payload_start = content.index(b"data") + 8
+    clip.write_bytes(content[:payload_start + payload_bytes])
+    with wave.open(str(clip), "rb") as audio:
+        assert audio.getnframes() > 0
+        assert len(audio.readframes(1)) == payload_bytes
+
+    source = resolve_audio_source(clip.name, tmp_path)
+
+    assert not source.available
+    assert "could not be played" in source.message
+    assert str(clip) not in source.message
