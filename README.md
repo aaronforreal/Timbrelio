@@ -167,6 +167,12 @@ column. Results are ordered by their saved ranks. The selected seed and
 duplicate neighbour IDs are excluded, and a short result list remains visible
 with a partial-data warning.
 
+Track, seed, and neighbour IDs are read as strings, preserving leading zeroes.
+Bundled neighbour results are used implicitly only with the bundled coordinate
+map. For custom coordinates, configure `TIMBRELIO_NEIGHBOURS_PATH`; otherwise
+the browser reports that neighbours are unconfigured and keeps seed details
+and playback available.
+
 Audio paths are resolved beneath `TIMBRELIO_AUDIO_ROOT` and must not escape
 that directory. Store relative paths such as `000/000002.mp3` in the artifact;
 do not commit audio or machine-specific absolute paths. WAV, MP3, OGG, FLAC,
