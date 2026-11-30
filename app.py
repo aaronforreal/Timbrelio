@@ -97,9 +97,9 @@ def main() -> None:
         )
         return
 
-    representation = active_representation(coordinates)
-    projections = available_projections(coordinates, representation=representation)
-    if not projections:
+    try:
+        representation = active_representation(coordinates)
+    except ValueError:
         st.warning(
             "This artifact has no supported PCA or UMAP coordinates. Add a "
             "`projection` column with saved `PCA` or `UMAP` rows.",
@@ -107,6 +107,7 @@ def main() -> None:
         )
         return
 
+    projections = available_projections(coordinates, representation=representation)
     if st.session_state.get(PROJECTION_KEY) not in projections:
         st.session_state[PROJECTION_KEY] = default_projection(projections)
 
