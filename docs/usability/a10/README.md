@@ -31,8 +31,21 @@ The protocol is intended for a later integrated build that passes preflight.
 - Before the first session, confirm filters and reset work, a track can be
   selected, the seed and two neighbours have playable audio, locating a neighbour
   keeps the seed selected, and PCA and UMAP are both available.
-- Begin every task from the stated clean condition. Time from the end of reading
-  the instruction until the observable completion condition is met.
+- Begin every task from the stated clean condition. Start timing at the end of
+  reading the instruction. Stop at the first of: all completion checks pass;
+  the participant gives up or asks to stop; 180 seconds elapse; or a technical
+  failure prevents a required action (for example, a required clip cannot play).
+  Do not pause the timer to troubleshoot or include a retry in the same attempt.
+- Record the outcome as `completed` only when every completion check passes;
+  `incomplete` for giving up, withdrawal from a task, or the 180-second limit;
+  or `technically blocked` for a failure that prevents completion. Record elapsed
+  seconds and the stopping reason for every attempt. A wrong answer alone does
+  not end the attempt: allow correction until a stopping rule applies.
+- Summarize time to completion using only completed attempts, reporting their
+  count and median (or N/A when none complete). Count incomplete and technically
+  blocked attempts separately and retain their elapsed times as time to stop,
+  excluded from the completion-time median. Report assisted completions and all
+  assistance events; do not silently omit unsuccessful attempts.
 - Wait 30 seconds before offering the neutral prompt, “What control would you
   expect to use next?” Record every prompt as assistance.
 
@@ -51,11 +64,14 @@ selected track, and the map viewport reset.
 > complete map using Reset filters.
 
 **Completion condition:** Rock is the only active genre when a track is selected;
-the displayed details match that point; the participant reports the title or ID;
-and Reset filters restores the full map.
+Colour points by is set to Genre, as checked by the observer before reset; the
+displayed details match that point; the participant correctly reports the title
+or ID; and Reset filters restores the full map. Missing the Genre colour setting
+does not pass, even when the filter and reset actions succeed.
 
-**Record:** completion, time, major and minor errors, assistance, issue codes, the
-observable end state, a concise comment, and a factual observer note.
+**Record:** outcome, elapsed time, stopping reason, the observed genre filter and
+colour setting before reset, major and minor errors, assistance, issue codes,
+the observable end state, a concise comment, and a factual observer note.
 
 ## Task 2 — Listen to the seed and neighbours
 
@@ -71,11 +87,16 @@ selected. The seed and at least two neighbours must have enabled audio controls.
 
 **Completion condition:** The seed and two playable neighbours are activated in
 the requested order; a neighbour is located on the map; and the original seed
-remains selected.
+remains selected. The participant must correctly identify that original seed by
+title or track ID after Locate; the observer compares the answer with both the
+preflighted seed ID and the actual selected ID in the details panel. Automatic
+selection preservation alone does not pass this check.
 
-**Record:** completion, time, playback order, seed and located-neighbour IDs,
-major and minor errors, assistance, issue codes, unavailable audio, the observable
-end state, a concise comment, and a factual observer note.
+**Record:** outcome, elapsed time, stopping reason, playback order, original seed
+and located-neighbour IDs, the participant's exact answer after Locate, the
+actual selected ID, and whether the answer identifies the original seed. Also
+record major and minor errors, assistance, issue codes, unavailable audio, the
+observable end state, a concise comment, and a factual observer note.
 
 ## Task 3 — Compare PCA and UMAP
 
@@ -94,7 +115,7 @@ the same ID remains selected or an explicit unavailable-track notice appears; th
 participant describes one visible structural difference; and the view returns to
 PCA.
 
-**Record:** completion, time, selected ID, selection persistence, major and minor
+**Record:** outcome, elapsed time, stopping reason, selected ID, selection persistence, major and minor
 errors, assistance, issue codes, the observable end state, a concise comment, and
 a factual observer note.
 
@@ -102,16 +123,22 @@ a factual observer note.
 
 The following counts summarize only the illustrative records in `sessions/`.
 
-| Task | Completed | Median time | Major errors | Minor errors | Assistance |
-|---|---:|---:|---:|---:|---:|
-| 1 — Filter and inspect | 3/3 | 68 s | 0 | 2 | 1 |
-| 2 — Seed and neighbours | 3/3 | 96 s | 0 | 2 | 0 |
-| 3 — Compare PCA and UMAP | 3/3 | 82 s | 0 | 1 | 1 |
+| Task | Completed | Incomplete | Technically blocked | Median completion time | Major errors | Minor errors | Assistance |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 1 — Filter and inspect | 3/3 | 0 | 0 | 68 s | 0 | 2 | 1 |
+| 2 — Seed and neighbours | 3/3 | 0 | 0 | 96 s | 0 | 2 | 0 |
+| 3 — Compare PCA and UMAP | 3/3 | 0 | 0 | 82 s | 0 | 1 | 1 |
 
 Across the practice examples `01 Elephant`, `02 Cat`, and `03 Rabbit`, all nine
 task entries are marked completed. The examples contain no major errors, five
 minor errors, and two assistance events. These are illustrative values, not
 observed completion rates, timings, or error counts.
+
+These older examples predate the revised scoring rules. They do not contain a
+recorded exact answer or actual selected ID after Locate, so their historical
+completion labels are not verification against the revised protocol. Do not
+backfill observations. Use [the session form](session-template.md) for actual
+attempts and record the new checks at the time of the session.
 
 ## Proposed wording revisions illustrated by the examples
 
