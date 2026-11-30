@@ -12,13 +12,20 @@ SUPPORTED_PROJECTIONS = ("PCA", "UMAP")
 
 
 def active_representation(coordinates: pd.DataFrame) -> str:
-    """Choose a deterministic representation until A3 exposes its filter."""
+    """Prefer Conventional among representations with a supported saved map."""
 
     representations = sorted(
-        {str(value) for value in coordinates["representation"]}, key=str.casefold
+        {
+            str(value)
+            for value in coordinates.loc[
+                coordinates["projection"].isin(SUPPORTED_PROJECTIONS),
+                "representation",
+            ]
+        },
+        key=str.casefold,
     )
     if not representations:
-        raise ValueError("At least one representation is required.")
+        raise ValueError("At least one supported projection is required.")
     if DEFAULT_REPRESENTATION in representations:
         return DEFAULT_REPRESENTATION
     return representations[0]
