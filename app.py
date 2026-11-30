@@ -60,10 +60,15 @@ def configured_audio_root() -> Path:
     return Path(os.environ.get("TIMBRELIO_AUDIO_ROOT", DEFAULT_AUDIO_ROOT))
 
 
-def configured_neighbours_path() -> Path:
-    """Return the configured saved-neighbour artifact or bundled sample."""
+def configured_neighbours_path() -> Path | None:
+    """Use sample neighbours only with the bundled coordinate artifact."""
 
-    return Path(os.environ.get("TIMBRELIO_NEIGHBOURS_PATH", DEFAULT_NEIGHBOURS_PATH))
+    configured = os.environ.get("TIMBRELIO_NEIGHBOURS_PATH")
+    if configured:
+        return Path(configured)
+    if configured_coordinates_path().resolve() == DEFAULT_COORDINATES_PATH.resolve():
+        return DEFAULT_NEIGHBOURS_PATH
+    return None
 
 
 def render_track_details(details: TrackDetails, audio_source: AudioSource) -> None:
@@ -250,6 +255,10 @@ def main() -> None:
         declared_status=details.audio_status,
     )
     render_track_details(details, audio_source)
+
+    if neighbours_path is None:
+        st.info("Saved neighbours are not configured. Set TIMBRELIO_NEIGHBOURS_PATH for this map.")
+        return
 
     try:
         neighbours_modified_at = (
