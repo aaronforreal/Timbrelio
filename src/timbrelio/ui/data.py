@@ -11,6 +11,7 @@ REQUIRED_COLUMNS = ("track_id", "x", "y")
 UNAVAILABLE_TITLE = "Unavailable"
 UNASSIGNED_LABEL = "Unassigned"
 NOISE_LABEL = "Noise"
+DEFAULT_REPRESENTATION = "Conventional"
 
 
 class CoordinateDataError(ValueError):
@@ -28,7 +29,7 @@ def read_coordinates(path: Path) -> pd.DataFrame:
         raise CoordinateDataError("Coordinate artifacts must use CSV format for this starter.")
 
     try:
-        coordinates = pd.read_csv(path, dtype={"track_id": "string"})
+        coordinates = pd.read_csv(path, dtype={"track_id": str})
     except pd.errors.EmptyDataError as error:
         raise CoordinateDataError(
             "Coordinate artifact has no header. Expected track_id, x, and y."
@@ -51,12 +52,20 @@ def read_coordinates(path: Path) -> pd.DataFrame:
     missing_ids = coordinates["track_id"].isna() | coordinates["track_id"].eq("")
     if missing_ids.any():
         raise CoordinateDataError("Every coordinate row must have a non-empty track_id.")
-    if coordinates["track_id"].duplicated().any():
-        duplicate_ids = coordinates.loc[
-            coordinates["track_id"].duplicated(keep=False), "track_id"
-        ].unique()
+    coordinates["representation"] = _normalized_text_column(
+        coordinates, "representation", fallback=DEFAULT_REPRESENTATION
+    )
+
+    duplicate_rows = coordinates.duplicated(
+        subset=["representation", "track_id"], keep=False
+    )
+    if duplicate_rows.any():
+        duplicate_ids = coordinates.loc[duplicate_rows, "track_id"].unique()
         preview = ", ".join(str(track_id) for track_id in duplicate_ids[:3])
-        raise CoordinateDataError(f"track_id values must be unique. Duplicates: {preview}")
+        raise CoordinateDataError(
+            "track_id values must be unique within each representation. "
+            f"Duplicates: {preview}"
+        )
 
     for axis in ("x", "y"):
         numeric_values = pd.to_numeric(coordinates[axis], errors="coerce")

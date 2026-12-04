@@ -93,9 +93,15 @@ def paper(conventional, openl3, evidence):
         sections.append(f"For {tex(task)}, {completed} of {attempts} participants completed the task. "
                         f"Median completed time (seconds): {format_metric(seconds)}.\n")
         comments = {}
+        assisted = 0
         for row in sessions:
+            if not row.get("assistance", "").strip():
+                raise ValueError("Record assistance for every task; use 'none' when unassisted")
+            if row["task"].strip() == task and row["assistance"].strip().casefold() not in {"none", "no", "0"}:
+                assisted += 1
             if row["task"].strip() == task and row["comment"].strip():
                 comments.setdefault(row["comment"].strip(), set()).add(row["participant"].strip())
+        sections.append(f"{assisted} of {attempts} attempts required assistance.\n")
         for comment, people in comments.items():
             sections.append(f"{len(people)} participant(s): {tex(comment)}\n")
     timings = records(evidence / "timings.csv")
@@ -105,7 +111,8 @@ def paper(conventional, openl3, evidence):
     groups = {}
     for row in timings:
         seconds = float(row["seconds"])
-        if not math.isfinite(seconds) or seconds < 0 or int(row["track_count"]) < 1:
+        if (not math.isfinite(seconds) or seconds < 0 or int(row["track_count"]) < 1
+                or not row["track_count"].strip().isdigit()):
             raise ValueError("Invalid timing or track count")
         key = tuple(required(row, c) for c in ("operation", "build", "machine", "track_count", "state"))
         groups.setdefault(key, []).append(seconds)

@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 import pandas as pd
+import numpy as np
 
 
 def load_run(folder, expected):
@@ -17,7 +18,35 @@ def load_run(folder, expected):
     labels = baseline.set_index("track_id").reindex(columns=["genre"]).fillna("").sort_index()
     if not scores.index.is_unique or not scores.index.isin(labels.index).all():
         raise ValueError("Retrieval scores must identify unique tracks in the baseline")
+    values = pd.to_numeric(scores.precision_at_5, errors="coerce")
+    if not np.isfinite(values).all() or not values.between(0, 1).all():
+        raise ValueError("Precision@5 scores must be finite numbers between zero and one")
+    scores["precision_at_5"] = values
     return summary, labels, scores.precision_at_5
+
+
+def metric_table(folder, group, configurations):
+    """Validate every expected method/run before recommending or reporting results."""
+    methods = {"projection": {"pca", "umap"}, "cluster": {"kmeans", "hdbscan"}}[group]
+    bounds = ({"trustworthiness": (0, 1), "neighbor_overlap": (0, 1)} if group == "projection"
+              else {"silhouette": (-1, 1), "adjusted_rand_index": (-1, 1), "noise_rate": (0, 1)})
+    frame = pd.read_csv(folder / f"{group}_metrics.csv")
+    required = {"run", "method", "runtime_seconds", *bounds}
+    if not required.issubset(frame.columns):
+        raise ValueError(f"Missing columns in {group} metrics")
+    expected = {(run, method) for run in configurations for method in methods}
+    actual = list(zip(frame.run, frame.method))
+    if len(actual) != len(set(actual)) or set(actual) != expected:
+        raise ValueError(f"{group} metrics need exactly one row per configured run and method")
+    for column, (low, high) in {**bounds, "runtime_seconds": (0, float("inf"))}.items():
+        numeric = pd.to_numeric(frame[column], errors="coerce")
+        nullable = column in {"silhouette", "adjusted_rand_index"}
+        present = numeric.notna()
+        invalid_missing = ~present & (frame[column].notna() | (not nullable))
+        if invalid_missing.any() or not np.isfinite(numeric[present]).all() or not numeric[present].between(low, high).all():
+            raise ValueError(f"Invalid {column} in {group} metrics")
+        frame[column] = numeric
+    return frame
 
 
 def format_metric(value):
@@ -50,7 +79,8 @@ def result_tables(conventional, openl3):
     ]:
         rows = []
         for name, folder in folders.items():
-            frame = pd.read_csv(folder / f"{group}_metrics.csv")
+            summary = left if name == "Conventional" else right
+            frame = metric_table(folder, group, summary["configurations"])
             for _, row in frame[frame.run == "baseline"].iterrows():
                 method = row["method"]
                 if method not in ("pca", "umap", "kmeans", "hdbscan"):

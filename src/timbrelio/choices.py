@@ -5,11 +5,13 @@ from pathlib import Path
 
 import pandas as pd
 
-from timbrelio.report import load_run
+from timbrelio.report import load_run, metric_table
 
 
 def select(folder, method, group, criteria):
-    frame = pd.read_csv(folder / f"{group}_metrics.csv")
+    import json
+    configurations = json.loads((folder / "study.json").read_text())["configurations"]
+    frame = metric_table(folder, group, configurations)
     prefix = "umap-" if method == "umap" else "hdb-"
     frame = frame[(frame.method == method) & (frame.run.eq("baseline") | frame.run.str.startswith(prefix))].copy()
     frame = frame.dropna(subset=criteria)

@@ -4,7 +4,45 @@ Timbrelio compares how two audio feature representations retrieve similar tracks
 
 ## Run the experiments
 
-Install with `python -m pip install -e ".[analysis,dev]"`. Nick’s branch `Nicks_work` at `50302b3` supplies the eight feature arrays in `Track.save()`. Its checked-in JSON has one track. Convert a complete export with:
+### Paired evaluation command
+
+After preparing the real conventional/OpenL3 inputs and manifest below, run:
+
+```sh
+python -m timbrelio.project prepared/conventional.csv prepared/openl3.csv prepared/manifest.csv results/project --seeds 42 43
+```
+
+This validates paired IDs, labels, finite features and relative audio paths before
+starting. It runs both representations with each seed, publishes the complete
+result atomically, and refuses to overwrite an existing destination. Outputs:
+
+- `seed-42/` and `seed-43/`: complete studies and paired LaTeX metric tables.
+- `sensitivity.csv`: projection and clustering measurements across seeds.
+- `suggested-choices.csv`: measured recommendations to review against ARI,
+  coverage and the other seed. They are not final configuration decisions.
+- `browser-baseline/`: both representations and both projections with baseline
+  k-means labels, original-space neighbours, and audio metadata.
+- `evidence/`: header-only observation forms and instructions.
+- `project.json`: input fingerprints and explicit remaining evaluation work.
+
+All-noise HDBSCAN outcomes remain recorded. If no density configuration has a
+defined silhouette, `project.json` explains why no recommendation was made;
+the baseline browser export remains available. Investigate the data and density
+parameters before choosing HDBSCAN. Generated forms contain no participant or
+listening observations. Keep generated results, audio and identifiable notes
+outside Git; `results/` and `evidence/` are ignored.
+
+Review the cross-seed results and fill `evidence/choices.csv`. Export the final
+browser bundle from the chosen seed with `timbrelio.handoff --choices` before
+running the participant tasks. Use `timbrelio.paper` after collecting listening,
+session and timing observations. It rejects incomplete metrics, invalid ranks,
+missing assistance records and mismatched studies. Compile and review the paper
+in the official template before submission. Code validation with synthetic data
+does not establish FMA performance or participant results.
+
+### Individual commands
+
+Install with `python -m pip install -e ".[analysis,dev]"`. Nick’s branch `Nicks_work` supplies the eight feature arrays in `Track.save()`. The export size can change; validate its contents and coverage before evaluation. Convert the export with:
 
 ```sh
 python -m timbrelio.nick_features tracks.json conventional.csv

@@ -12,6 +12,8 @@ venv/
 
 # Local data and generated artifacts
 artifacts/
+results/
+evidence/
 data/audio/
 data/*.csv
 !data/sample_coordinates.csv

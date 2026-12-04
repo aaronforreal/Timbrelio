@@ -1,7 +1,7 @@
 name: Analysis checks
 on:
   push:
-    branches: ["meet/objective_1"]
+    branches: ["meet/objective_1", "meet/project-evaluation"]
   pull_request:
   workflow_dispatch:
 jobs:
@@ -21,9 +21,12 @@ jobs:
       - name: Check out the combined browser with the FMA ID fix
         uses: actions/checkout@v4
         with:
-          ref: 34b18d8ec863d865466b7c25ce8c8d70f41aec40
+          ref: 4209ecfb1457dd689d16c2d95820db8474a6e985
           path: browser-checkout
           persist-credentials: false
+      - name: Test the combined browser independently
+        working-directory: browser-checkout
+        run: PYTHONPATH=src python -m pytest
       - name: Exercise exported maps, neighbour ranks and playback controls
         run: |
           export SMOKE_DIR="$RUNNER_TEMP/browser-evaluation"

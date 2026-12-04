@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import json
 import time
+import tempfile
 from dataclasses import asdict, dataclass
 from importlib.metadata import version
 from pathlib import Path
@@ -38,6 +39,8 @@ def load_features(path: Path):
     if df.track_id.duplicated().any():
         raise ValueError("track_id values must be unique")
     metadata = [c for c in ("track_id", "title", "genre") if c in df]
+    if "genre" in df:
+        df["genre"] = df.genre.astype("string").str.strip().replace("", pd.NA)
     feature_names = [c for c in df.columns if c not in metadata]
     if len(feature_names) < 2:
         raise ValueError("At least two numeric feature columns are required")
@@ -82,6 +85,8 @@ def cluster_metrics(values, labels, genres=None):
 
 
 def run_experiment(input_path: Path, output_dir: Path, config: Config):
+    if output_dir.exists():
+        raise FileExistsError(output_dir)
     # Imported lazily so that an actionable error is given if the optional tools are missing.
     try:
         import umap
@@ -94,11 +99,15 @@ def run_experiment(input_path: Path, output_dir: Path, config: Config):
         raise ValueError("Need at least 4 tracks and 1 <= neighbors < number of tracks / 2")
     if not 2 <= config.umap_neighbors < n:
         raise ValueError("UMAP neighbors must be at least 2 and less than track count")
-    if not 2 <= config.clusters < n or not 2 <= config.min_cluster_size <= n or config.min_samples < 1:
+    if not 2 <= config.clusters < n or not 2 <= config.min_cluster_size <= n or not 1 <= config.min_samples < n:
         raise ValueError("Invalid clustering parameters for the number of tracks")
+    if not isinstance(config.seed, int) or isinstance(config.seed, bool) or not 0 <= config.seed < 2**32:
+        raise ValueError("Seed must be an integer between 0 and 2**32 - 1")
     if not 0 <= config.umap_min_dist <= 1:
         raise ValueError("UMAP min_dist must be between 0 and 1")
     values = StandardScaler().fit_transform(raw)
+    if np.any(np.linalg.norm(values, axis=1) == 0):
+        raise ValueError("Cosine distance is undefined for a zero standardized track")
     projections = {}
     for name, model in {
         "pca": PCA(n_components=2, svd_solver="full"),
@@ -125,18 +134,22 @@ def run_experiment(input_path: Path, output_dir: Path, config: Config):
         metrics = cluster_metrics(values, labels, metadata["genre"].to_numpy() if "genre" in metadata else None)
         metrics["runtime_seconds"] = elapsed
         clusters[name] = (labels, metrics)
-    output_dir.mkdir(parents=True, exist_ok=True)
-    for projection_name, (coordinates, _) in projections.items():
-        for cluster_name, (labels, _) in clusters.items():
-            result = metadata.copy()
-            result["x"], result["y"], result["cluster"] = coordinates[:, 0], coordinates[:, 1], labels
-            result.to_csv(output_dir / f"{projection_name}_{cluster_name}.csv", index=False)
     report = {"input": str(input_path), "track_count": n, "feature_columns": names,
               "config": asdict(config),
               "versions": {p: version(p) for p in ("numpy", "pandas", "scikit-learn", "umap-learn", "hdbscan")},
               "projection_metrics": {name: metrics for name, (_, metrics) in projections.items()},
               "cluster_metrics": {name: metrics for name, (_, metrics) in clusters.items()}}
-    (output_dir / "metrics.json").write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
+    output_dir.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=output_dir.parent) as temporary:
+        staged = Path(temporary) / "experiment"
+        staged.mkdir()
+        for projection_name, (coordinates, _) in projections.items():
+            for cluster_name, (labels, _) in clusters.items():
+                result = metadata.copy()
+                result["x"], result["y"], result["cluster"] = coordinates[:, 0], coordinates[:, 1], labels
+                result.to_csv(staged / f"{projection_name}_{cluster_name}.csv", index=False)
+        (staged / "metrics.json").write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
+        staged.rename(output_dir)
     return report
 
 

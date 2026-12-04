@@ -32,7 +32,8 @@ def fixture(root):
         scores.to_csv(folder / "retrieval_by_seed.csv", index=False)
         for group, method, metrics in [("projection", "umap", {"trustworthiness": .9, "neighbor_overlap": .8}),
                                        ("cluster", "hdbscan", {"silhouette": .8, "adjusted_rand_index": .5, "noise_rate": 0})]:
-            pd.DataFrame([dict(run=r, method=method, runtime_seconds=.1, **metrics) for r in config]).to_csv(folder / f"{group}_metrics.csv", index=False)
+            pd.DataFrame([dict(run=r, method=m, runtime_seconds=.1, **metrics) for r in config
+                          for m in (("pca", "umap") if group == "projection" else ("kmeans", "hdbscan"))]).to_csv(folder / f"{group}_metrics.csv", index=False)
         choices.append(dict(representation=name, umap_run="umap-n30", umap_reason="Higher overlap",
                             hdbscan_run="baseline", hdbscan_reason="Higher coverage"))
         listening.append(dict(representation=name, seed_track_id=ids[0], neighbour_track_id=nn.iloc[0].neighbour_track_id,
