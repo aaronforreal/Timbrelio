@@ -8,7 +8,7 @@ from statistics import median
 
 import pandas as pd
 
-from timbrelio.report import format_metric, result_tables
+from timbrelio.report import format_metric, result_tables, load_run, ranked_neighbours
 from timbrelio.usability import summarize
 
 
@@ -74,7 +74,8 @@ def paper(conventional, openl3, evidence):
                 sections.append(f"{method.upper()} ({tex(variant)}): {values}.\n")
             sections.append(f"Selected {method.upper()} run: {tex(selected)}. "
                             + tex(required(choice, method + "_reason")) + "\n")
-        neighbours = pd.read_csv(folder / "neighbours.csv", dtype=str)
+        _, labels, _ = load_run(folder, name)
+        neighbours = ranked_neighbours(folder, name, labels.index)
         for obs in [r for r in listening if r["representation"] == name]:
             seed, track, kind = obs["seed_track_id"], obs["neighbour_track_id"], obs["assessment"]
             match = neighbours[(neighbours.seed_track_id == seed) & (neighbours.neighbour_track_id == track)]

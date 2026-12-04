@@ -8,7 +8,7 @@ from pathlib import PurePosixPath, PureWindowsPath
 import numpy as np
 import pandas as pd
 
-from timbrelio.report import load_run
+from timbrelio.report import load_run, ranked_neighbours
 
 
 def read_manifest(path):
@@ -18,8 +18,9 @@ def read_manifest(path):
     tracks["track_id"] = tracks.track_id.str.strip()
     if tracks.track_id.eq("").any() or tracks.track_id.duplicated().any():
         raise ValueError("Manifest needs unique, nonempty track IDs")
+    tracks["audio_path"] = tracks.audio_path.str.strip()
     for value in tracks.audio_path:
-        if value and (PurePosixPath(value).is_absolute() or PureWindowsPath(value).anchor
+        if value and ("\x00" in value or PurePosixPath(value).is_absolute() or PureWindowsPath(value).anchor
                       or ".." in PurePosixPath(value.replace("\\", "/")).parts):
             raise ValueError("Manifest audio paths must stay relative to the audio root")
     return tracks.set_index("track_id")
@@ -81,15 +82,7 @@ def assemble(conventional, openl3, manifest, destination, run="baseline", cluste
                     values = tracks[column].reindex(frame.index).replace("", np.nan)
                     frame[column] = values.combine_first(frame[column]) if column in frame else values
             maps.append(frame.assign(representation=name, projection=projection.upper()).reset_index())
-        ranked = pd.read_csv(folder / "neighbours.csv", dtype={"seed_track_id": str, "neighbour_track_id": str})
-        groups = ranked.groupby("seed_track_id")
-        if (not ranked.representation.eq(name).all() or not groups.size().index.equals(labels.index)
-                or not groups["rank"].apply(lambda ranks: sorted(ranks) == [1, 2, 3, 4, 5]).all()
-                or not groups.neighbour_track_id.nunique().eq(5).all()
-                or not ranked.neighbour_track_id.isin(labels.index).all()
-                or ranked.seed_track_id.eq(ranked.neighbour_track_id).any()
-                or not np.isfinite(ranked.distance).all() or not ranked.distance.between(0, 2).all()):
-            raise ValueError(f"Invalid top-five results for {name}")
+        ranked = ranked_neighbours(folder, name, labels.index)
         neighbours.append(ranked)
     destination.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=destination.parent) as tmp:

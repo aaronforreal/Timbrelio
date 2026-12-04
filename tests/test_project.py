@@ -74,6 +74,16 @@ class EvidenceValidationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "assistance"):
             paper(*self.runs, self.root)
 
+    def test_paper_and_browser_reject_corrupt_saved_ranks(self):
+        path = self.runs[0] / "neighbours.csv"
+        neighbours = pd.read_csv(path, dtype={"seed_track_id": str, "neighbour_track_id": str})
+        neighbours.loc[0, "rank"] = 99
+        neighbours.to_csv(path, index=False)
+        with self.assertRaisesRegex(ValueError, "top-five"):
+            paper(*self.runs, self.root)
+        with self.assertRaisesRegex(ValueError, "top-five"):
+            assemble(*self.runs, self.root / "manifest.csv", self.root / "bundle")
+
 
 class ProjectTests(unittest.TestCase):
     def setUp(self):

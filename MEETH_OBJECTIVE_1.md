@@ -16,7 +16,7 @@ python -m timbrelio.evaluate path/to/features.csv results/conventional
 
 Input: one row per track, a unique `track_id`, at least two numeric feature columns, and optional `genre` and `title` columns. IDs are read as strings to preserve leading zeroes. Missing or infinite feature values and duplicate IDs are rejected so alignment errors do not silently affect the results. Remove other metadata columns (such as file paths) before running. Use the same exact rows when comparing representations, so that differences are meaningful. The upstream pipeline is still being developed, so its eventual file format may need an adapter.
 
-Output: `pca_kmeans.csv`, `pca_hdbscan.csv`, `umap_kmeans.csv`, `umap_hdbscan.csv`, and `metrics.json`. Each map CSV contains `track_id,x,y,cluster` and any supplied title/genre, and can be loaded by the existing app using `TIMBRELIO_COORDINATES_PATH`. Cluster -1 means HDBSCAN noise. Keep results in separate directories per run: existing outputs with the same names are overwritten.
+Output: `pca_kmeans.csv`, `pca_hdbscan.csv`, `umap_kmeans.csv`, `umap_hdbscan.csv`, and `metrics.json`. Each map CSV contains `track_id,x,y,cluster` and any supplied title/genre, and can be loaded by the existing app using `TIMBRELIO_COORDINATES_PATH`. Cluster -1 means HDBSCAN noise. Outputs are published together after successful computation; existing output directories are rejected. Use a separate destination per run.
 
 ```bash
 # Example with changed parameters
@@ -42,6 +42,12 @@ pytest tests/test_evaluate.py
 ```
 
 Real FMA comparisons require the feature CSVs and genre labels from the dataset pipeline. No FMA experiment or quantitative finding is claimed by the code alone.
+
+For both objectives, including paired runs, sensitivity across seeds, browser
+exports, observed usability and the ISMIR paper, use the
+[evaluation workflow](docs/evaluation/README.md). The
+[objective coverage](docs/evaluation/objective-coverage.md) distinguishes
+implemented tools from the evidence needed to complete the assignment.
 
 To exercise the complete workflow without FMA, generate a **synthetic** example and run it:
 

@@ -49,6 +49,28 @@ def metric_table(folder, group, configurations):
     return frame
 
 
+def ranked_neighbours(folder, representation, track_ids):
+    """Read a complete original-space top five, retaining exact string IDs."""
+    ranked = pd.read_csv(folder / "neighbours.csv", dtype={"seed_track_id": str, "neighbour_track_id": str})
+    required = {"seed_track_id", "representation", "neighbour_track_id", "rank", "distance"}
+    if not required.issubset(ranked.columns) or "similarity" in ranked:
+        raise ValueError(f"Invalid top-five columns for {representation}")
+    ranks = pd.to_numeric(ranked["rank"], errors="coerce")
+    distances = pd.to_numeric(ranked.distance, errors="coerce")
+    ranked["rank"], ranked["distance"] = ranks, distances
+    groups = ranked.groupby("seed_track_id")
+    if (not ranked.representation.eq(representation).all() or ranked.seed_track_id.isna().any()
+            or not groups.size().index.equals(track_ids.sort_values())
+            or not groups["rank"].apply(lambda values: sorted(values) == [1, 2, 3, 4, 5]).all()
+            or not groups.neighbour_track_id.nunique().eq(5).all()
+            or not ranked.neighbour_track_id.isin(track_ids).all()
+            or ranked.seed_track_id.eq(ranked.neighbour_track_id).any()
+            or not np.isfinite(distances).all() or not distances.between(0, 2).all()):
+        raise ValueError(f"Invalid top-five results for {representation}")
+    ranked["rank"] = ranks.astype(int)
+    return ranked
+
+
 def format_metric(value):
     return f"{value:.3f}" if pd.notna(value) else "--"
 
