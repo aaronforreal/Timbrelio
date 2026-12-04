@@ -5,6 +5,7 @@ __pycache__/
 .pytest-tmp/
 .ruff_cache/
 .venv/
+.venv-openl3/
 venv/
 
 # Streamlit
@@ -12,6 +13,8 @@ venv/
 
 # Local data and generated artifacts
 artifacts/
+results/
+evidence/
 data/audio/
 data/*.csv
 !data/sample_coordinates.csv

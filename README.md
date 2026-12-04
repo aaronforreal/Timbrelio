@@ -228,6 +228,12 @@ Core work takes priority over stretch goals. The team will review progress each 
 
 **Role:** Projection, clustering, and system evaluation
 
+Meet also owns the previously unassigned OpenL3 extraction dependency. The
+audio-to-evaluation command and its isolated Python 3.11 runtime are documented
+in [the OpenL3 workflow](docs/evaluation/openl3.md).
+
+[Projection and clustering implementation](MEETH_OBJECTIVE_1.md) · [Evaluation commands, study protocol and report handoff](docs/evaluation/README.md)
+
 ### Objective 1: Evaluate projection and clustering methods
 
 - **PI1 (basic):** Implement reproducible PCA and UMAP projections.
