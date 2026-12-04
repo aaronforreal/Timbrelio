@@ -38,7 +38,7 @@ def retrieval(metadata, raw, representation):
     return neighbours, pd.DataFrame(scores, columns=["track_id", "precision_at_5"])
 
 
-def study(features, destination, representation, seed):
+def study(features, destination, representation, seed, *, representation_metadata=None):
     metadata, raw, _ = load_features(features)
     if len(raw) <= 30:
         raise ValueError("The fixed sensitivity grid requires at least 31 tracks")
@@ -75,6 +75,8 @@ def study(features, destination, representation, seed):
                    "eligible_seeds": len(scores),
                    "precision_at_5": float(scores.precision_at_5.mean()) if len(scores) else None,
                    "configurations": {name: asdict(config) for name, config in configs.items()}}
+        if representation_metadata is not None:
+            summary["representation_metadata"] = representation_metadata
         (output / "study.json").write_text(json.dumps(summary, indent=2, allow_nan=False) + "\n")
         output.rename(destination)
 

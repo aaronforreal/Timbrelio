@@ -58,7 +58,7 @@ def preflight(conventional, openl3, manifest):
     return len(reference)
 
 
-def evaluate_project(conventional, openl3, manifest, destination, seeds=(42, 43)):
+def evaluate_project(conventional, openl3, manifest, destination, seeds=(42, 43), *, representation_metadata=None):
     """Publish all paired runs atomically; leave observed evidence explicitly pending."""
     if destination.exists():
         raise FileExistsError(destination)
@@ -75,7 +75,8 @@ def evaluate_project(conventional, openl3, manifest, destination, seeds=(42, 43)
         for seed in seeds:
             pair = staged / f"seed-{seed}"
             for name, features in (("Conventional", conventional), ("OpenL3", openl3)):
-                study(features, pair / name, name, seed)
+                study(features, pair / name, name, seed,
+                      representation_metadata=(representation_metadata or {}).get(name))
                 for group in ("projection", "cluster"):
                     frame = pd.read_csv(pair / name / f"{group}_metrics.csv")
                     frame.insert(0, "representation", name)
@@ -129,6 +130,8 @@ def evaluate_project(conventional, openl3, manifest, destination, seeds=(42, 43)
             "recommendation_errors": recommendation_errors,
             "browser_bundle": "browser-baseline", "browser_configuration": "baseline / kmeans (preview)",
         }
+        if representation_metadata is not None:
+            status["representation_metadata"] = representation_metadata
         (staged / "project.json").write_text(json.dumps(status, indent=2, allow_nan=False) + "\n")
         staged.rename(destination)
     return status

@@ -46,6 +46,20 @@ def paper(conventional, openl3, evidence):
                 "includes noise and excludes tracks without reference labels.",
                 r"\section{Paired results}", result_tables(conventional, openl3),
                 r"\section{Sensitivity and configuration}"]
+    learned_summary, _, _ = load_run(openl3, "OpenL3")
+    learned = learned_summary.get("representation_metadata")
+    if learned is not None:
+        config, model = learned["config"], learned["model"]
+        description = (
+            f"Learned features use OpenL3 {model['versions']['openl3']} with {config['content_type']} weights, "
+            f"{config['input_repr']} input, {config['embedding_size']} dimensions, and the {model['frontend']} frontend. "
+            f"We convert excerpts to mono at {model['sample_rate']} Hz and use at most {config['duration']} seconds. "
+            f"The window hop is {config['hop_size']} seconds. Aggregation: {model['aggregation']}. "
+            f"Weights SHA-256: {model['weights_sha256']}. "
+            f"Extraction retained {learned['successful_tracks']} of {learned['requested_tracks']} requested tracks; "
+            "both representations use the same retained cohort. Excluded audio is logged separately."
+        )
+        sections.insert(sections.index(r"\section{Paired results}"), tex(description))
     choices = records(evidence / "choices.csv")
     listening = records(evidence / "listening.csv")
     names = {"Conventional": conventional, "OpenL3": openl3}

@@ -5,6 +5,7 @@ __pycache__/
 .pytest-tmp/
 .ruff_cache/
 .venv/
+.venv-openl3/
 venv/
 
 # Streamlit

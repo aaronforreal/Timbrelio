@@ -1,0 +1,9 @@
+# Use a separate Python 3.11 environment. OpenL3 0.4.2's build uses imp,
+# which Python 3.12 removed. Keep TensorFlow/Keras 2 separate from the app.
+numpy==1.26.4
+tensorflow==2.15.1
+kapre==0.3.7
+openl3==0.4.2
+librosa==0.10.2.post1
+soundfile==0.12.1
+moviepy==1.0.3

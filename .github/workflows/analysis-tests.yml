@@ -70,3 +70,29 @@ jobs:
           cd "$TEXDIR"
           pdflatex -interaction=nonstopmode -halt-on-error evaluation.tex
           test -s evaluation.pdf
+  openl3:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CUDA_VISIBLE_DEVICES: '-1'
+      TF_NUM_INTEROP_THREADS: '1'
+      TF_NUM_INTRAOP_THREADS: '2'
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install audio decoder and pinned OpenL3 runtime
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libsndfile1 ffmpeg
+          python -m pip install -r requirements-openl3.txt
+          python -m pip install -e '.[analysis,dev]'
+      - uses: actions/checkout@v4
+        with:
+          ref: 4209ecfb1457dd689d16c2d95820db8474a6e985
+          path: browser-checkout
+          persist-credentials: false
+      - name: Verify pretrained extraction, resume and paired audio-to-browser workflow
+        run: python tests/integration/check_openl3.py "$RUNNER_TEMP/openl3-check" "$PWD/browser-checkout"

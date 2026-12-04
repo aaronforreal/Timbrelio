@@ -21,8 +21,11 @@ software behavior; they do not establish findings about FMA or classmates.
 
 - Nick's JSON adapter preserves padded string IDs and reads his eight conventional
   feature arrays. Official FMA Small top-level genres are joined by exact ID.
-- OpenL3 input is a separate numeric feature CSV with the same IDs and genres.
-  The evaluation code consumes embeddings; it does not train or extract OpenL3.
+- Meet now also owns OpenL3 extraction. `embeddings.py` loads the pretrained model
+  and exports cached mean embeddings. `audio_project.py` starts from Nick's
+  conventional export and FMA audio, logs excluded clips, aligns both feature
+  sets to the same valid IDs, and runs both representations across seeds.
+  The separate Python 3.11 runtime keeps TensorFlow out of the browser.
 - The handoff exports both PCA/UMAP maps for both representations, integer cluster
   labels, five ranked original-space neighbours, and relative audio paths.
 - The current `main` filter behavior is retained in this branch. The full playback,

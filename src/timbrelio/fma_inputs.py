@@ -8,6 +8,28 @@ import pandas as pd
 from timbrelio.evaluate import load_features
 
 
+def audio_manifest(features, tracks):
+    """Join conventional IDs to official FMA labels before OpenL3 extraction."""
+    description, _, _ = load_features(features)
+    ids = pd.Index(description.track_id.astype(str), name="track_id").sort_values()
+    metadata = pd.read_csv(tracks, header=[0, 1], index_col=0, dtype=str)
+    needed = {("set", "subset"), ("track", "genre_top"), ("track", "title"), ("artist", "name")}
+    if not needed.issubset(metadata.columns):
+        raise ValueError("Use the official FMA tracks.csv with two header rows")
+    metadata.index = metadata.index.map(str).str.zfill(6)
+    if not metadata.index.is_unique:
+        raise ValueError("FMA metadata must have unique track IDs")
+    small = metadata.loc[metadata["set", "subset"].eq("small")]
+    if not ids.str.fullmatch(r"[0-9]{6}").all() or not ids.isin(small.index).all():
+        raise ValueError("Use six-digit FMA Small track IDs")
+    manifest = pd.DataFrame(index=ids)
+    for column, key in (("title", ("track", "title")), ("artist", ("artist", "name")),
+                        ("genre", ("track", "genre_top"))):
+        manifest[column] = small.loc[ids, key].to_numpy()
+    manifest["audio_path"] = [f"{track[:3]}/{track}.mp3" for track in ids]
+    return manifest
+
+
 def prepare(conventional, openl3, tracks, destination):
     if destination.exists():
         raise FileExistsError(destination)

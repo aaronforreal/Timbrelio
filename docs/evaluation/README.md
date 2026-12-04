@@ -2,6 +2,9 @@
 
 Timbrelio compares how two audio feature representations retrieve similar tracks, preserve neighbours on a map, and support browsing. Run each representation on the same tracks with verified top-level genres. Archive the feature inputs and record the app commit, audio manifest, machine and dependency versions alongside the results.
 
+OpenL3 extraction is implemented and owned by Meet. To start with audio instead
+of an existing OpenL3 CSV, use the [audio-to-evaluation workflow](openl3.md).
+
 ## Run the experiments
 
 ### Paired evaluation command
