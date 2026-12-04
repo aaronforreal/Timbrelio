@@ -147,6 +147,8 @@ def extract(manifest, audio_root, destination, cache, config=EmbeddingConfig(), 
     config.validate()
     if destination.exists():
         raise FileExistsError(destination)
+    if cache.resolve().is_relative_to(destination.resolve()):
+        raise ValueError("Keep the resumable cache outside the output destination")
     root = audio_root.resolve(strict=True)
     if not root.is_dir():
         raise ValueError("Audio root must be a directory")
@@ -181,13 +183,14 @@ def extract(manifest, audio_root, destination, cache, config=EmbeddingConfig(), 
             cache_hit = vector is not None
             if vector is None:
                 vector = pooled_embedding(engine.frames(path, config), config.embedding_size)
-                try:
-                    stat_after = path.stat()
-                except OSError as error:
-                    raise AudioDataError("Audio disappeared during extraction") from error
-                if (stat_before.st_mtime_ns, stat_before.st_ctime_ns, stat_before.st_size) != (
-                        stat_after.st_mtime_ns, stat_after.st_ctime_ns, stat_after.st_size):
-                    raise AudioDataError("Audio changed during extraction; retry this track")
+            try:
+                stat_after = path.stat()
+            except OSError as error:
+                raise AudioDataError("Audio disappeared during extraction") from error
+            if (stat_before.st_mtime_ns, stat_before.st_ctime_ns, stat_before.st_size) != (
+                    stat_after.st_mtime_ns, stat_after.st_ctime_ns, stat_after.st_size):
+                raise AudioDataError("Audio changed during extraction; retry this track")
+            if not cache_hit:
                 cache_write(cache_path, identity, vector)
             rows.append([track, *vector])
             observations.append([track, "ok", "", cache_hit, audio_hash, time.perf_counter() - item_started])

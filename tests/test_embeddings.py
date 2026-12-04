@@ -102,3 +102,5 @@ class EmbeddingTests(unittest.TestCase):
                        replace(EmbeddingConfig(), batch_size=0), replace(EmbeddingConfig(), embedding_size=1024)):
             with self.assertRaises(ValueError):
                 self.extract("invalid", config=config)
+        with self.assertRaisesRegex(ValueError, "outside"):
+            extract(self.manifest, self.audio, self.root / "invalid", self.root / "invalid/cache")
