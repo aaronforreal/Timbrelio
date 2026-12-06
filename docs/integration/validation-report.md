@@ -66,7 +66,7 @@ each input. No step overwrites earlier output.
 
 | Suite | Result |
 |---|---|
-| Integration package (`tests/integration_checks`) | 11 passed |
+| Integration package (`tests/integration_checks`) | 12 passed |
 | PR #11 branch (`meet/project-evaluation`) | 42 passed, 5 skipped (need analysis extras) |
 | Browser branch (`4209ecf`) | 41 passed |
 | PR #11 merged with browser branch | merges cleanly; 69 passed, 5 skipped |

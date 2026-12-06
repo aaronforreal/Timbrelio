@@ -241,6 +241,10 @@ def _check_original_space(frame: pd.DataFrame, features: dict[str, tuple[list[st
         chosen = rng.choice(seeds, size=min(sample, len(seeds)), replace=False)
         model = NearestNeighbors(n_neighbors=NEIGHBOUR_COUNT + 1, metric="cosine", algorithm="brute").fit(values)
         rows = [position[s] for s in chosen if s in position]
+        if not rows:
+            findings.append(Finding("error", artifact,
+                                    f"{rep}: no saved seed ID matches a feature-table ID, so neighbours cannot be checked"))
+            continue
         _, idx = model.kneighbors(values[rows])
         agree = 0
         for seed_row, found in zip(rows, idx):

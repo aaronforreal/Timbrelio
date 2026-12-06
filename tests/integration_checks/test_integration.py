@@ -134,3 +134,11 @@ def test_neighbour_validator_flags_self_and_bad_rank():
 def test_cross_stage_report_names_dropped_ids():
     findings = cross_stage_ids({"source": {"000002", "000005"}, "features": {"000002"}})
     assert findings[0].level == "warning" and "000005" in findings[0].message
+
+
+def test_validator_reports_ids_that_lost_padding(pipeline):
+    tmp_path, source, features, manifest = pipeline
+    path = tmp_path / "bundle" / "neighbours.csv"
+    pd.read_csv(path).to_csv(path, index=False)  # no dtype=str: 000002 becomes 2
+    summary = validate.validate(tmp_path / "bundle", manifest, features, source_json=source)
+    assert any("six-digit" in f["message"] for f in summary["findings"] if f["level"] == "error")
