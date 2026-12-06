@@ -1,0 +1,105 @@
+# Integration issues log
+
+*Hanif — Objective 1, PI4.* Issues found while connecting the components, how each was
+resolved, and what is still open. Checked against the branches as of 6 December 2026.
+
+| ID | Issue | Where | Status |
+|---|---|---|---|
+| I-01 | Padded IDs turned into numbers | browser loaders, CSV import | Fixed (PR #12) and guarded |
+| I-02 | Only 46 of 91 conventional features reached the evaluation | `nick_features.py` | Resolved in adapter; decision needed |
+| I-03 | Windows, root-prefixed audio paths | `tracks.json` | Resolved in adapter |
+| I-04 | Genre tags are not the top-level reference genres | `tracks.json` | Open — needs `tracks.csv` |
+| I-05 | 6 tracks missing with no invalid-file log | Nick's loader | Open — list needed |
+| I-06 | Browser work spread across stacked, unmerged PRs | PRs #3–#13 | Merge order proposed; checked |
+| I-07 | Three runtimes with different Python/package pins | pyproject, OpenL3 | Managed by CSV-only hand-offs |
+| I-08 | HDBSCAN defaults leave many tracks as noise | clustering | Flagged to Meet |
+| I-09 | No OpenL3 vectors or FMA audio in a shared location yet | team | Open — blocks R2/R3/R6 |
+
+## I-01 Padded track IDs lost through CSV type inference
+
+**Problem.** pandas reads `000002` as the integer `2` unless told otherwise. Selecting `000002`
+then found no neighbours (Meet's review on PR #6).
+**Resolution.** PR #12 reads coordinate, seed and neighbour IDs as text, with a regression
+test (`tests/ui/test_padded_ids.py`). The data contract makes text IDs mandatory everywhere,
+`contract.read_table` always reads IDs as text, and the validator reports any ID that is not
+six digits. On the real export, all 7,994 IDs reach the browser still padded.
+
+## I-02 Earlier adapter dropped six of Nick's ten feature groups
+
+**Problem.** `timbrelio.nick_features.convert` (PR #11) reads only MFCC, centroid, ZCR and
+RMS, which is 46 values per track. Nick's export also contains chroma, spectral contrast,
+roll-off, bandwidth, tempo and onset (his Objective 2, PI3), for 91 values in total. Run on
+the real `tracks.json`, the earlier adapter returns 7,994 × 46; the integration adapter
+returns 7,994 × 91.
+**Resolution.** `integration/nick_adapter.py` keeps all 91 columns, using the same
+`track_id` + numeric-column table that `evaluate.load_features` already accepts.
+**Decision for the team.** Meet's evaluation should use the 91-column table. The 46-column
+set can still serve as the "reduced feature set" in Nick's Objective 2, PI5 comparison.
+
+## I-03 Audio paths not usable by the browser
+
+**Problem.** `filepath` is `fma_small\000\000002.mp3`. The browser requires relative POSIX
+paths beneath `TIMBRELIO_AUDIO_ROOT` and rejects backslashes and escaping paths.
+**Resolution.** The adapter writes `000/000002.mp3` in the manifest. It also checks that the
+path matches the FMA layout for that ID.
+
+## I-04 Genre tags are not the evaluation's reference labels
+
+**Problem.** Nick's `genres` field lists FMA genre *tags*: 113 distinct names, with up to six
+per track. 3,344 tracks carry none of the eight FMA Small top-level genre names. The
+evaluation (ARI, Precision@5) needs the official `track.genre_top`, which is what Meet's
+`fma_inputs.py` joins.
+**Resolution.** The adapter keeps the tags in `genre_tags` for display only and leaves
+`genre` blank. It joins `genre_top` by exact ID when `--fma-tracks` is given.
+**Open.** Someone must run the adapter with the official `fma_metadata/tracks.csv`.
+
+## I-05 Six FMA Small tracks missing, with no record of why
+
+**Problem.** `tracks.json` holds 7,994 of the 8,000 tracks. `track_loader.py` collects failures
+in `invalid_files` but never writes them out, so it is not documented which six IDs failed
+or why.
+**Resolution so far.** The adapter writes `rejected.json` for anything it rejects, and the
+validator reports dropped IDs between stages.
+**Open.** Nick to save `invalid_files` (or diff against `tracks.csv`) so the six exclusions
+appear in the report.
+
+## I-06 Browser features spread across stacked, unmerged PRs
+
+**Problem.** `main` contains only A1–A3. A4–A9 are stacked branches (#4–#10). #12 targets
+the A9 branch, and #11 targets `main`.
+**Checks done (6 Dec).**
+- `meet/browser-evaluation-track-ids` (`4209ecf`, PR #12's head) contains the full A9 head
+  plus the padded-ID fix, and `tests/ui/test_padded_ids.py` passes.
+- The A9 branch itself does **not** yet contain #12. It does once Aaron merges #12 into A9.
+- Merging PR #11 (`meet/project-evaluation`) with `4209ecf` gives **no conflicts**. On the
+  combined tree, 69 tests pass and 5 are skipped (they need the analysis extras). 5 test
+  files could not be collected here because Streamlit and Plotly were not installed in the
+  validation environment. These are not test failures.
+- Hanif's real-data bundle loads through the combined tree's browser loaders.
+
+**Proposed merge order.** (1) #13 sidebar copy → `main`; (2) #12 → A9 branch; (3) A9 (#10)
+retargeted to `main`, which carries A4–A8; (4) #11 → `main`; (5) this integration PR → `main`;
+(6) rerun `python -m pytest` and the end-to-end validation on `main`. Then tag that commit
+as the usability-session build.
+
+## I-07 Runtimes
+
+The browser pins Python 3.11–3.12, `numpy==1.26.4` and `pandas==2.2.3`. Analysis adds
+`scikit-learn`, `umap-learn` and `hdbscan`, and OpenL3 needs a separate Python 3.11 +
+TensorFlow environment. Components exchange only CSV/JSON, so they never share a process.
+The integration code avoids version-specific pandas features, and its own tests pass under
+pandas 3. Under pandas 3, `handoff.py` raises deprecation warnings for
+`set_index(verify_integrity=True)`. These are harmless on the pinned pandas 2.2.3.
+
+## I-08 HDBSCAN defaults on the conventional features
+
+In the smoke run (91 standardized dimensions, `min_cluster_size=15`, `min_samples=5`),
+HDBSCAN found 2 clusters and labelled 42% of tracks as noise. This is evidence for Meet's
+sensitivity study (his Objective 1, PI5), not a defect. The browser already shows `-1` as
+"Noise".
+
+## I-09 Missing shared inputs
+
+No OpenL3 vectors, FMA audio, official `tracks.csv` or timing measurements are in a
+location the team can all reach (Meet asked for these on PR #11). Until they are shared,
+R2, R3 (UMAP for both representations) and R6 playback can only be partially validated.
