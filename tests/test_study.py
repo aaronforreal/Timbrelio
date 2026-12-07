@@ -15,13 +15,18 @@ from timbrelio.usability import summarize
 class StudyTests(unittest.TestCase):
     def test_converter(self):
         row = {"track id": "000002", "genres": ["Hip-Hop"]}
-        for feat, size in [("mfcc", 20), ("centroid", 1), ("zcr", 1), ("rms", 1)]:
+        for feat, size in [("mfcc", 20), ("centroid", 1), ("zcr", 1), ("rms", 1),
+                           ("chroma", 12), ("contrast", 7), ("rolloff", 1), ("bandwidth", 1)]:
             for stat in ("mean", "std"):
                 row[f"{feat}_{stat}"] = [0.] * size
+        row.update(tempo=120., onset_mean=0.5, onset_std=0.25)
         converted = convert([row])
-        self.assertEqual(converted.shape, (1, 48))
+        self.assertEqual(converted.shape, (1, 93))
         self.assertEqual(converted.track_id[0], "000002")
         self.assertNotIn("genre", converted)
+        self.assertEqual(converted.tempo[0], 120.)
+        self.assertEqual(converted.onset_mean[0], 0.5)
+        self.assertEqual(converted.onset_std[0], 0.25)
         with self.assertRaises(ValueError):
             convert([row, row])
 

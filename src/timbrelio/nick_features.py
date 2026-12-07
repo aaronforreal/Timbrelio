@@ -18,13 +18,21 @@ def convert(records):
         row = {"track_id": track.strip(), "title": record.get("title")}
         # Nick exports a list of genre tags. The evaluation requires a separate
         # verified FMA top-level genre, so these tags cannot supply its labels.
-        for feature, size in (("mfcc", 20), ("centroid", 1), ("zcr", 1), ("rms", 1)):
+        for feature, size in (
+            ("mfcc", 20), ("centroid", 1), ("zcr", 1), ("rms", 1),
+            ("chroma", 12), ("contrast", 7), ("rolloff", 1), ("bandwidth", 1),
+        ):
             for stat in ("mean", "std"):
                 key = f"{feature}_{stat}"
                 values = np.asarray(record[key], dtype=float)
                 if values.shape != (size,) or not np.isfinite(values).all():
                     raise ValueError(f"{track}: expected {size} finite values in {key}")
                 row.update({f"{key}_{i}": value for i, value in enumerate(values)})
+        for key in ("tempo", "onset_mean", "onset_std"):
+            value = np.asarray(record[key], dtype=float)
+            if value.size != 1 or not np.isfinite(value).all():
+                raise ValueError(f"{track}: expected one finite value in {key}")
+            row[key] = value.item()
         rows.append(row)
     if not rows:
         raise ValueError("Empty track export")

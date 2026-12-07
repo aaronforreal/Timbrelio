@@ -45,7 +45,7 @@ does not establish FMA performance or participant results.
 
 ### Individual commands
 
-Install with `python -m pip install -e ".[analysis,dev]"`. Nick’s branch `Nicks_work` supplies the eight feature arrays in `Track.save()`. The export size can change; validate its contents and coverage before evaluation. Convert the export with:
+Install with `python -m pip install -e ".[analysis,dev]"`. Nick’s branch `Nicks_work` supplies eight groups of mean/std arrays plus tempo and onset statistics in `tracks.json`. The export size can change; validate its contents and coverage before evaluation. Convert the export with:
 
 ```sh
 python -m timbrelio.nick_features tracks.json conventional.csv
@@ -53,7 +53,7 @@ python -m timbrelio.study conventional.csv results/conventional-s42 --representa
 python -m timbrelio.study openl3.csv results/openl3-s42 --representation OpenL3
 ```
 
-The adapter preserves string IDs and exports 46 features. Join a verified FMA top-level `genre` column by ID before evaluation. Nick’s genre lists can contain multiple tags. OpenL3 needs a separate CSV with the same IDs and numeric embedding columns. Compare the ID sets and genre labels before comparing representation scores. Use separate output directories for each dataset, representation and seed. At least 31 tracks are required for the fixed grid.
+The adapter preserves string IDs and exports all 91 conventional features: MFCC (40), centroid (2), ZCR (2), RMS (2), chroma (24), contrast (14), roll-off (2), bandwidth (2), tempo (1), and onset mean/std (2). All values must be finite and have the expected dimensions; incomplete exports are rejected. Join a verified FMA top-level `genre` column by ID before evaluation. Nick’s genre lists can contain multiple tags. OpenL3 needs a separate CSV with the same IDs and numeric embedding columns. Compare the ID sets and genre labels before comparing representation scores. Use separate output directories for each dataset, representation and seed. At least 31 tracks are required for the fixed grid.
 
 Each run records baseline PCA, UMAP, k-means and HDBSCAN measurements. Four one-factor changes test UMAP neighbours (15 to 30), minimum distance (0.1 to 0.5), HDBSCAN minimum cluster size (15 to 30), and minimum samples (5 to 10). Other settings stay fixed. Use the projection and cluster metric CSVs to compare each variant with baseline. Prefer greater neighbour overlap and trustworthiness for maps. For clustering, evaluate silhouette alongside noise coverage and ARI. Record the observed trade-off, chosen settings and reason in the paper. Repeat with `--seed 43` to check whether the conclusion holds. First-run UMAP compilation can inflate runtime.
 
