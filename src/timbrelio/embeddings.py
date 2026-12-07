@@ -133,13 +133,14 @@ def cache_read(path, identity, dimensions):
 def cache_write(path, identity, vector):
     with tempfile.NamedTemporaryFile(dir=path.parent, suffix=".npz", delete=False) as temporary:
         name = Path(temporary.name)
-        try:
-            np.savez_compressed(temporary, identity=json.dumps(identity, sort_keys=True), embedding=vector)
-            temporary.flush()
-            os.fsync(temporary.fileno())
-            os.replace(name, path)
-        finally:
-            name.unlink(missing_ok=True)
+    try:
+        with name.open("wb") as output:
+            np.savez_compressed(output, identity=json.dumps(identity, sort_keys=True), embedding=vector)
+            output.flush()
+            os.fsync(output.fileno())
+        os.replace(name, path)
+    finally:
+        name.unlink(missing_ok=True)
 
 
 def extract(manifest, audio_root, destination, cache, config=EmbeddingConfig(), *, backend=None):
