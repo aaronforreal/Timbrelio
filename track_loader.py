@@ -103,7 +103,7 @@ def get_onset(track):
     track.onset_mean = float(onset_mean)
     track.onset_std = float(onset_std)
 
-### Loop over all songs
+# setup for the major loop
 path_og = Path("fma_small")
 invalid_files = []
 invalid_file_count = 0
@@ -115,9 +115,17 @@ try:
 except FileNotFoundError:
     tracks = []
 
+# get the genres that have already been counted
+try:
+    with open("genre_count.json", "r") as file:
+        genre_count = json.load(file)
+except FileNotFoundError:
+    genre_count = {}
+
 # get the ids of all tracks already proccessed
 processed_tracks = {track["track id"] for track in tracks}
 
+### Loop over all songs
 for file in path_og.rglob("*.mp3"):
     if file.is_file():
         # Skip tracks already processed
@@ -137,6 +145,15 @@ for file in path_og.rglob("*.mp3"):
         except:
             invalid_files.append(file.stem)
             invalid_file_count += 1
+            # save to a temp file to avoid half written files if it crashes
+            temp_file_inv = "invalid_temp.json"
+    
+            with open(temp_file_inv, "w") as file:
+                json.dump(invalid_files, file, indent=4)
+    
+            # Replace the old json with the new one.
+            os.replace(temp_file_inv, "invalid_tracks.json")
+            continue
 
         # get metadata
         df = pd.read_csv("fma_metadata/tracks.csv", low_memory=False)
@@ -189,6 +206,24 @@ for file in path_og.rglob("*.mp3"):
         # Replace the old json with the new one.
         os.replace(temp_file, "tracks.json")
 
+        # add genres to genre count
+        for genre in track.genres:
+            if genre in genre_count:
+                genre_count[genre] += 1
+            else:
+                genre_count[genre] = 1
+        print(genre_count)
+
+            # save to a temp file to avoid half written files if it crashes
+        temp_file_genre = "genre_temp.json"
+
+        with open(temp_file_genre, "w") as file:
+            json.dump(genre_count, file, indent=4)
+
+        # Replace the old json with the new one.
+        os.replace(temp_file_genre, "genre_count.json")
+
+print("You are all done!")
 # df["genre_id"] # get column
 # df.iloc[11] # get row
 # df.iloc[11]["title"] # get cell
