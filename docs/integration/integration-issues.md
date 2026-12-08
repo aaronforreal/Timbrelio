@@ -1,7 +1,7 @@
 # Integration issues log
 
 *Hanif — Objective 1, PI4.* Issues found while connecting the components, how each was
-resolved, and what is still open. Checked against the branches as of 6 December 2026.
+resolved, and what is still open. Checked against the branches as of 6 December 2026 (I-10 and I-11 added 8 December).
 
 | ID | Issue | Where | Status |
 |---|---|---|---|
@@ -14,6 +14,8 @@ resolved, and what is still open. Checked against the branches as of 6 December 
 | I-07 | Three runtimes with different Python/package pins | pyproject, OpenL3 | Managed by CSV-only hand-offs |
 | I-08 | HDBSCAN defaults leave many tracks as noise | clustering | Flagged to Meet |
 | I-09 | No OpenL3 vectors or FMA audio in a shared location yet | team | Open — blocks R2/R3/R6 |
+| I-10 | Browser ignores the saved SOM map | `ui/projection.py`, `app.py` | Patch written and tested; Aaron to apply |
+| I-11 | No genre labels without the official `tracks.csv` | `tracks.json` | Resolved with `--derive-genres`; official join still open |
 
 ## I-01 Padded track IDs lost through CSV type inference
 

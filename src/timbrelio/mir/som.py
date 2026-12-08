@@ -70,3 +70,17 @@ def som_coordinates(values, rows=20, cols=20, seed=42, spread=0.35):
                "topographic_error": som.topographic_error(values),
                "empty_units": int(rows * cols - len(np.unique(bmu)))}
     return xy, quality
+
+
+def smoothed_data_histogram(som, X, s=3):
+    """Smoothed Data Histogram (Pampalk, Rauber & Merkl 2002), the "Islands of Music" view.
+
+    Each item votes for its ``s`` closest units: the closest gets s, the next s-1, ...,
+    the s-th gets 1, normalised so that each item's votes sum to 1. ``s = 1`` is the plain
+    hit histogram. Returns a (rows, cols) density grid.
+    """
+    order = np.argsort(som._dist2(X), axis=1)[:, :s]
+    weights = np.arange(s, 0, -1) / (s * (s + 1) / 2)
+    density = np.zeros(som.rows * som.cols)
+    np.add.at(density, order.ravel(), np.tile(weights, len(X)))
+    return density.reshape(som.rows, som.cols)

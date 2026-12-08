@@ -79,3 +79,14 @@ def test_derived_genres_are_labelled_as_derived():
     out = attach_derived_genres(manifest)
     assert out.genre.tolist()[0] == "Hip-Hop" and out.genre.isna().tolist()[1]
     assert out.genre_source.str.startswith("derived").all()
+
+
+def test_smoothed_data_histogram_votes():
+    from timbrelio.mir.som import smoothed_data_histogram
+    X, _ = blobs(200)
+    som = SOM(6, 6).fit(X)
+    for s in (1, 3, 8):
+        density = smoothed_data_histogram(som, X, s)
+        assert density.shape == (6, 6) and np.isclose(density.sum(), len(X))   # votes sum to 1 per item
+    hits = np.bincount(som.bmu(X), minlength=36).reshape(6, 6)
+    assert np.allclose(smoothed_data_histogram(som, X, 1), hits)            # s = 1 is the hit histogram

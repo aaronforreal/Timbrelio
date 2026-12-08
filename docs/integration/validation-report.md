@@ -128,6 +128,7 @@ Same source data and environment as section 1, with two additions: the 20×20 SO
 - All 7,994 IDs are preserved through every stage, including PCA map → SOM map.
 - SOM quality: quantization error 6.48, topographic error 0.082, no empty units, fitted in 2.8 s.
 - Saved neighbours match recomputed original-space cosine neighbours for 100% of 200 sampled seeds.
+- Integration package tests (`tests/integration_checks`): 19 passed, including 7 new MIR/SOM tests.
 - Browser loaders on PR #12's head list `['PCA']` (SOM rows ignored). With
   [`browser-som-projection.patch`](browser-som-projection.patch) applied they list
   `['PCA', 'SOM']`, and 50/50 sampled seeds return five on-map neighbours (slowest 4 ms).

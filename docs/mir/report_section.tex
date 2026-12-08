@@ -11,6 +11,20 @@ audio features: a self-organizing map (SOM) for browsing, supervised
 classification, and query-by-example similarity retrieval. We run them first on
 FMA Small (music) and then on Freesound sound effects (ESC-50).
 
+\subsection{Related work}
+
+Islands of Music \cite{pampalk2002} organized 359 pieces on a 14$\times$10 SOM
+trained on rhythm patterns (loudness fluctuations in 20 critical bands). It drew
+dense regions as islands using Smoothed Data Histograms (SDH) \cite{pampalk2002sdh}.
+Its evaluation was qualitative, and its authors attributed misplaced pieces to the
+rhythm-only features, suggesting timbre (cepstral) features as future work.
+MusicRainbow \cite{pampalk2006} places artists on a circular rainbow by ordering
+audio-based similarity with a travelling-salesman algorithm and labels it with terms
+from the web. Khulusi et al.\ \cite{khulusi2020} survey 129 visualization works for
+musical data and the tasks they support. Our analysis keeps the SOM and SDH views
+of Islands of Music but uses timbre features (MFCCs and spectral shape), and it
+evaluates the map quantitatively on two collections.
+
 \subsection{Data and features}
 
 Each track is described by 91 frame-level statistics computed with
@@ -32,8 +46,11 @@ folds. This follows the intent of FMA's official artist-filtered split.
 
 \subsection{Self-organizing map}
 
-Following the SOM-enhanced JukeBox \cite{rauber2003}, we implemented a batch
-SOM with linear (PCA) initialization and a Gaussian
+Self-organizing maps are the technique behind Islands of Music
+\cite{pampalk2002}, one of the reference papers for this project, and the SOM-enhanced
+JukeBox \cite{rauber2003}. They are also covered in the course's clustering and
+visualization notebooks \cite{tzanetakis_kadenze}. Following the course notebook, we
+implemented a batch SOM with linear (PCA) initialization and a Gaussian
 neighbourhood whose width shrinks from half the grid size to 0.7 units over
 40 epochs. Genre labels are not used in training; they are used only to
 evaluate the map. Table~\ref{tab:som} reports quantization error (QE, the mean
@@ -79,6 +96,26 @@ against 0.820 for a two-component PCA projection. Tracks that share a unit
 were spread with a small random offset so that ties do not inflate the score.
 The SOM therefore preserves local similarity better than the linear map, which
 supports using it as a browsing interface.
+
+\paragraph{Islands of Music view.} Following \cite{pampalk2002sdh}, each track
+votes for its $s$ closest units with weights $s, s-1, \dots, 1$, normalized to sum
+to one. The resulting density is interpolated and drawn as contours
+(Figure~\ref{fig:islands}). We use $s=3$, the value used for the original music
+map. With $s=1$ (the plain hit histogram) the map breaks into many small
+patches, and with $s=8$ only broad regions remain. The densest islands match the
+genre regions in Figure~\ref{fig:som}. Labelled peaks are 60\% Hip-Hop on the
+left, 65\% Rock at the top, 53\% Folk and 56\% Instrumental at the bottom right,
+and 56\% Electronic at the top left. No island is genre-pure, which is consistent
+with the 47.5\% purity above.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/fig_fma_islands.png}
+\caption{Islands of Music view of the FMA SOM: Smoothed Data Histogram with
+$s=3$; smaller panels show $s=1$ and $s=8$. Labels give the majority genre
+around each density peak and its share.}
+\label{fig:islands}
+\end{figure*}
 
 \begin{figure}[t]
 \centering
@@ -192,7 +229,17 @@ the centre and right, human sounds such as crying, coughing and sneezing along
 the top, domestic clicks, knocks and typing on the upper left, and engines,
 trains and weather (rain, sea waves, thunderstorm) along the bottom.
 Trustworthiness at $k=10$ is 0.909 for the SOM against 0.784 for PCA, the same
-advantage as on the music data.
+advantage as on the music data. The SDH view
+(Figure~\ref{fig:fislands}) shows weather and water sounds as islands along the
+bottom edge (rain 57\%, sea waves 51\%, thunderstorm 38\%), crickets on the
+right, and roosters at the top right.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/fig_freesound_islands.png}
+\caption{Islands view of the ESC-50 SOM (Smoothed Data Histogram, $s=3$).}
+\label{fig:fislands}
+\end{figure*}
 
 \begin{figure*}[t]
 \centering

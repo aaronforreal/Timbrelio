@@ -15,6 +15,8 @@ feedback (*"add some basic MIR functionality"*).
 | SOM unit-vote classifier | 38.7% ± 2.3 | 28.4% ± 2.0 (50 classes); 52.4% (5 categories) |
 | Retrieval precision@5 | 44.8% (37.4% excluding same artist) | 47.5% (40.9% excluding same source file) |
 
+SOMs follow the course notebook `kadenze_mir_c2_s6_6_som.ipynb` and Islands of Music (Pampalk, Rauber & Merkl 2002), both listed in the DP3 project description.
+
 The report section is [`report_section.tex`](report_section.tex), with its bibliography in
 [`references.bib`](references.bib). Figures are in `figures/` and the raw numbers in `results/`.
 
@@ -27,6 +29,8 @@ python -m timbrelio.mir.fma_experiments tracks.json out/fma
 # Freesound: clone the ESC-50 dataset (audio is CC BY-NC, so it is not committed here)
 git clone --depth 1 https://github.com/karolpiczak/ESC-50
 python -m timbrelio.mir.freesound_experiments ESC-50 out/freesound
+python -m timbrelio.mir.islands fma tracks.json out/islands
+python -m timbrelio.mir.islands freesound out/freesound/esc50_features.csv out/islands
 python -m pytest tests/integration_checks
 ```
 
@@ -37,7 +41,8 @@ deterministic, and a rerun reproduces `results/*.json` exactly, apart from timin
 
 | Module | Purpose |
 |---|---|
-| `som.py` | Batch SOM (PCA initialisation, shrinking Gaussian neighbourhood), quantization and topographic error, U-matrix, browser coordinates |
+| `som.py` | Batch SOM (PCA initialisation, shrinking Gaussian neighbourhood), quantization and topographic error, U-matrix, Smoothed Data Histogram, browser coordinates |
+| `islands.py` | Islands of Music view: SDH density (s = 3, as in Pampalk et al. 2002), contours, peaks labelled by majority label |
 | `genres.py` | Maps FMA sub-genre tags to the 8 top-level genres (no conflicting roots; 931–1,000 tracks per genre) |
 | `audio_features.py` | NumPy/SciPy MFCC, chroma, spectral contrast, centroid, roll-off, bandwidth, ZCR, RMS and onset strength |
 | `fma_experiments.py` | SOM size sweep, trustworthiness, 4 classifiers, feature-group ablation, retrieval |
