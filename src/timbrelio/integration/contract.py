@@ -20,7 +20,7 @@ import pandas as pd
 FMA_ID_PATTERN = re.compile(r"^[0-9]{6}$")
 FMA_SMALL_TRACKS = 8000
 REPRESENTATIONS = ("Conventional", "OpenL3")
-PROJECTIONS = ("PCA", "UMAP")
+PROJECTIONS = ("PCA", "UMAP", "SOM")
 NEIGHBOUR_COUNT = 5
 
 # Nick's export: feature group -> number of values per statistic.

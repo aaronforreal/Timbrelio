@@ -99,6 +99,22 @@ def attach_official_genres(manifest: pd.DataFrame, tracks_csv: Path) -> pd.DataF
     return joined
 
 
+def attach_derived_genres(manifest: pd.DataFrame) -> pd.DataFrame:
+    """Fill ``genre`` from the FMA tag hierarchy when the official tracks.csv is unavailable.
+
+    Each sub-genre tag maps to its FMA root (``timbrelio.mir.genres``). Tracks whose tags
+    name no single root keep a blank genre. ``genre_source`` records where labels came from
+    so the validator never reports derived labels as the official ones.
+    """
+    from timbrelio.mir.genres import top_genre
+
+    derived = manifest.copy()
+    tags = derived.genre_tags.fillna("").astype(str).str.split("|")
+    derived["genre"] = [top_genre([t for t in row if t]) for row in tags]
+    derived["genre_source"] = "derived from FMA tag hierarchy"
+    return derived
+
+
 def write(features: pd.DataFrame, manifest: pd.DataFrame, rejected: list[dict], destination: Path) -> None:
     destination.mkdir(parents=True, exist_ok=True)
     for name in ("conventional.csv", "manifest.csv", "rejected.json"):
@@ -114,10 +130,15 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("source", type=Path, help="Nick's tracks.json")
     parser.add_argument("destination", type=Path)
     parser.add_argument("--fma-tracks", type=Path, help="official fma_metadata/tracks.csv for top-level genres")
+    parser.add_argument("--derive-genres", action="store_true",
+                        help="without --fma-tracks, derive top-level genres from the FMA tag hierarchy")
     args = parser.parse_args(argv)
     features, manifest, rejected = convert(json.loads(args.source.read_text(encoding="utf-8")))
     if args.fma_tracks:
         manifest = attach_official_genres(manifest, args.fma_tracks)
+        manifest["genre_source"] = "official tracks.csv"
+    elif args.derive_genres:
+        manifest = attach_derived_genres(manifest)
     write(features, manifest, rejected, args.destination)
     print(f"{len(features)} tracks x {features.shape[1] - 1} features; {len(rejected)} rejected -> {args.destination}")
 

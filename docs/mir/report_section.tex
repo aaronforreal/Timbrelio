@@ -1,0 +1,254 @@
+% Timbrelio final report -- MIR analysis section (Hanif Muktadi).
+% Figures are in figures/. Numbers come from results_fma.json
+% (python -m timbrelio.mir.fma_experiments) and results_freesound.json
+% (python -m timbrelio.mir.freesound_experiments).
+
+\section{Content-Based MIR Analysis}
+\label{sec:mir}
+
+This section applies three techniques from the course to the conventional
+audio features: a self-organizing map (SOM) for browsing, supervised
+classification, and query-by-example similarity retrieval. We run them first on
+FMA Small (music) and then on Freesound sound effects (ESC-50).
+
+\subsection{Data and features}
+
+Each track is described by 91 frame-level statistics computed with
+\texttt{librosa}: the mean and standard deviation of 20 MFCCs, 12 chroma bins,
+7 spectral-contrast bands, spectral centroid, roll-off, bandwidth, zero-crossing
+rate, RMS energy and onset strength, plus a global tempo estimate. The
+extraction export lists each track's FMA genre tags, which are mostly
+sub-genres. We mapped every tag to its FMA top-level genre. The mapping is
+consistent with the data: no track receives two different roots, and seven of
+the eight genres contain 996--1{,}000 tracks, matching FMA Small's balanced
+design. We excluded 72 tracks whose only tags (e.g.\ \emph{Holiday},
+\emph{Kid-Friendly}) do not identify a root, leaving 7{,}922 tracks by 2{,}254
+artists in 8 genres. Features were standardized to zero mean and unit variance.
+
+Tracks by the same artist sound alike, so a random split overstates accuracy.
+All supervised results therefore use 5-fold cross-validation grouped by artist
+and stratified by genre: no artist appears in both the training and the test
+folds. This follows the intent of FMA's official artist-filtered split.
+
+\subsection{Self-organizing map}
+
+Following the SOM-enhanced JukeBox \cite{rauber2003}, we implemented a batch
+SOM with linear (PCA) initialization and a Gaussian
+neighbourhood whose width shrinks from half the grid size to 0.7 units over
+40 epochs. Genre labels are not used in training; they are used only to
+evaluate the map. Table~\ref{tab:som} reports quantization error (QE, the mean
+distance from a track to its best-matching unit), topographic error (TE, the
+share of tracks whose two best units are not adjacent), and genre purity (the
+share of tracks that belong to their unit's majority genre). As a baseline, purity is
+recomputed with genre labels randomly shuffled (mean of 20 shuffles).
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lcccc}
+\hline
+Grid & QE & TE & Purity & Shuffled \\
+\hline
+10$\times$10 & 6.92 & 0.067 & 42.5\% & 18.3\% \\
+15$\times$15 & 6.67 & 0.084 & 45.5\% & 21.5\% \\
+20$\times$20 & 6.47 & 0.086 & 47.5\% & 24.8\% \\
+30$\times$30 & 6.17 & 0.078 & 52.3\% & 31.2\% \\
+\hline
+\end{tabular}
+\caption{SOM quality on all 7{,}922 tracks. Purity is well above the
+shuffled-label baseline at every size.}
+\label{tab:som}
+\end{table}
+
+Larger maps lower QE and raise purity, but part of that gain only reflects
+having fewer tracks per unit. The shuffled baseline also rises with grid size.
+The margin over the baseline stays between 21 and 24 percentage points at every size, so
+we use the 20$\times$20 map (about 20 tracks per unit, no empty units, TE below
+9\%). Figure~\ref{fig:som} shows that the map organizes the collection into
+large, contiguous genre regions: Electronic (top left), Rock (top right),
+Hip-Hop (left), Instrumental (bottom centre) and Folk (bottom right).
+Experimental tracks occupy the right edge next to Rock. International and Pop
+are scattered across the centre, matching their low classification scores
+below. The U-matrix (Figure~\ref{fig:umatrix}) shows the strongest boundaries
+in the bottom-left corner and along the right edge.
+
+To compare layouts, we measured trustworthiness \cite{venna2001} at
+$k=10$, which estimates how many of each track's map neighbours are also
+neighbours in the original 91-dimensional space. The SOM layout scores 0.913
+against 0.820 for a two-component PCA projection. Tracks that share a unit
+were spread with a small random offset so that ties do not inflate the score.
+The SOM therefore preserves local similarity better than the linear map, which
+supports using it as a browsing interface.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_som_genre_map.png}
+\caption{20$\times$20 SOM. Each square shows a unit's majority genre; its size
+shows how pure the unit is.}
+\label{fig:som}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.85\columnwidth]{figures/fig_som_u_matrix.png}
+\caption{U-matrix of the 20$\times$20 SOM.}
+\label{fig:umatrix}
+\end{figure}
+
+\subsection{Genre classification}
+
+Table~\ref{tab:clf} compares four classifiers. The SOM classifier trains a
+20$\times$20 map on the training folds and labels each unit with its majority
+training genre; a test track receives the label of its best-matching unit.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lcc}
+\hline
+Classifier & Accuracy & Macro-F1 \\
+\hline
+Chance & 12.5\% & -- \\
+SOM 20$\times$20 (unit vote) & 38.7 $\pm$ 2.3\% & 37.5\% \\
+$k$-NN ($k=15$, cosine) & 46.0 $\pm$ 2.8\% & 43.7\% \\
+Logistic regression & 49.4 $\pm$ 3.1\% & 48.4\% \\
+SVM (RBF, $C=10$) & \textbf{49.7 $\pm$ 1.4\%} & \textbf{49.2\%} \\
+\hline
+\end{tabular}
+\caption{8-genre classification, artist-grouped 5-fold CV (mean $\pm$ SD).}
+\label{tab:clf}
+\end{table}
+
+The SVM is best at 49.7\%, about four times chance. The SOM classifier is
+11 points lower. This is expected, because its map is trained without labels
+and it is limited to 400 prototypes, but it confirms that the unsupervised map
+captures genre structure. Per-genre recall (Figure~\ref{fig:confusion}) ranges
+from 63\% for Hip-Hop and Rock down to 36\% for Instrumental and 26\% for Pop.
+The main confusions are musically plausible:
+Hip-Hop is mistaken for Electronic (18\%), which shares its beat-driven
+production; Instrumental is split between Experimental (19\%) and Folk (17\%);
+and Pop is spread across every class, with Rock the largest (15\%). Pop is a loosely defined category in FMA that overlaps stylistically with
+several others, and track-level feature statistics do not separate it.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_confusion_svm.png}
+\caption{Row-normalized SVM confusion matrix.}
+\label{fig:confusion}
+\end{figure}
+
+\paragraph{Feature groups.} Training the SVM on one feature group at a time
+(Figure~\ref{fig:ablation}) gives 43.7\% with spectral-shape features (22
+dimensions), 42.7\% with MFCCs (40), 37.6\% with energy and rhythm (5) and
+34.1\% with chroma (24). Combining all groups gives 49.7\%. Timbre
+descriptors carry the most genre information, while chroma, which describes
+pitch content rather than timbre, carries the least. The groups are
+complementary, since the combination beats every single group.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_feature_ablation.png}
+\caption{SVM accuracy by feature group.}
+\label{fig:ablation}
+\end{figure}
+
+\subsection{Similarity retrieval}
+
+Timbrelio recommends the nearest tracks to a selected seed. We evaluated this
+as query-by-example retrieval: every track is used as a query, its five nearest
+neighbours by cosine distance are retrieved, and precision@5 is the share of
+those neighbours with the query's genre. Precision@5 is 44.8\% using all
+features and 39.4\% using MFCCs only; random retrieval would give 12.5\%.
+Some neighbours are other songs by the same artist, which makes
+recommendations look better than they are for discovery. When we skip
+same-artist neighbours and take the five nearest tracks by other artists,
+precision@5 falls to 37.4\% (32.3\% with MFCCs only). By genre, precision@5
+across artists is highest for Hip-Hop (54.4\%) and Rock (48.3\%) and lowest
+for Pop (13.4\%), close to chance. Instrumental (46.6\% $\to$ 31.2\%) and
+International (53.1\% $\to$ 38.7\%) fall the most when same-artist neighbours
+are excluded. This suggests that much of their apparent similarity comes from
+recordings by the same artist, an \emph{artist effect}, and not from genre.
+
+\subsection{Freesound sound effects}
+\label{sec:freesound}
+
+Timbrelio is meant for browsing sound effects, so we repeated the analysis on
+ESC-50 \cite{piczak2015}. It contains 2{,}000 five-second clips cut from
+Freesound.org recordings: 50 classes of 40 clips, grouped into five major
+categories (animals; natural soundscapes and water; human non-speech sounds;
+interior/domestic; exterior/urban). We extracted the same descriptors with our
+own NumPy implementation, at 22{,}050~Hz with 2{,}048-sample frames and a hop
+of 512. We omitted tempo, which means little for five-second effects, leaving
+90 dimensions. ESC-50 clips are often padded with digital silence, so those
+frames were left out of the statistics. Classification uses the five official
+folds, which keep clips cut from the same Freesound file (1{,}524 source files)
+in one fold.
+
+\paragraph{SOM.} On a 15$\times$15 map (about 9 clips per unit, no empty
+units, QE 6.02, TE 0.064), 45.9\% of clips share their unit's majority class,
+against 17.1\% with shuffled labels. For the five major categories, purity is
+64.3\% against 38.0\%. The map (Figure~\ref{fig:fsom}) places animal calls in
+the centre and right, human sounds such as crying, coughing and sneezing along
+the top, domestic clicks, knocks and typing on the upper left, and engines,
+trains and weather (rain, sea waves, thunderstorm) along the bottom.
+Trustworthiness at $k=10$ is 0.909 for the SOM against 0.784 for PCA, the same
+advantage as on the music data.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/fig_freesound_som.png}
+\caption{15$\times$15 SOM of the 2{,}000 ESC-50 clips. Each unit shows its most
+common class, coloured by that class's major category.}
+\label{fig:fsom}
+\end{figure*}
+
+\paragraph{Classification and retrieval.} Table~\ref{tab:esc} gives accuracy
+over the official folds. On the 50 classes (chance 2\%), the SVM reaches
+62.6\%, close to logistic regression. $k$-NN is weaker here because each class
+has only 32 training clips. Recall is highest for distinctive sounds such as clock
+alarm and door knock (85\%) and lowest for door creaks (17.5\%), helicopter
+(25\%) and water drops (27.5\%). On the five major categories (chance 20\%),
+the SVM reaches 72.0\%, while logistic regression drops to 59.3\%. A major
+category is a union of very different classes, so a linear boundary cannot
+separate it. For query by example, 47.5\% of each clip's five nearest
+neighbours share its class. Excluding clips cut from the same Freesound file
+lowers this to 40.9\%, about 21 times chance (1.95\%).
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lcc}
+\hline
+Classifier & 50 classes & 5 categories \\
+\hline
+Chance & 2.0\% & 20.0\% \\
+SOM 15$\times$15 (unit vote) & 28.4 $\pm$ 2.0\% & 52.4 $\pm$ 0.5\% \\
+$k$-NN ($k=15$, cosine) & 46.9 $\pm$ 3.3\% & 64.1 $\pm$ 3.3\% \\
+Logistic regression & 61.9 $\pm$ 4.1\% & 59.3 $\pm$ 2.8\% \\
+SVM (RBF, $C=10$) & \textbf{62.6 $\pm$ 3.7\%} & \textbf{72.0 $\pm$ 1.8\%} \\
+\hline
+\end{tabular}
+\caption{ESC-50 accuracy over the five official folds (mean $\pm$ SD).}
+\label{tab:esc}
+\end{table}
+
+\paragraph{Music versus sound effects.} The same features and methods
+separate sound-effect classes far better than music genres. Relative to
+chance, SVM accuracy is about 31 times chance on ESC-50 against 4 times on FMA,
+and SOM unit purity is 2.7 times the shuffled baseline against 1.9 times. A
+sound-effect class usually has one acoustic source with a consistent spectral
+signature. A music genre is a cultural category that spans many timbres. Frame
+statistics such as MFCCs therefore suit sound-effect browsing better than
+genre-level music browsing.
+
+\subsection{Limitations}
+
+The FMA genre labels come from the FMA tag hierarchy rather than the official
+\texttt{genre\_top} column. The two agree closely in counts, but they were not
+compared track by track. Features are clip-level means and standard
+deviations, which discard temporal structure. Our feature extractor follows
+\texttt{librosa}'s definitions and defaults but is a separate implementation,
+so its values are not identical to \texttt{librosa}'s. Each SOM was trained
+once with deterministic initialization, so sensitivity to initialization was
+not measured. Future work includes comparing these results with the OpenL3
+embeddings on the same tracks.

@@ -4,7 +4,9 @@ This exercises every hand-off (features -> standardize -> projections -> cluster
 original-space neighbours -> browser CSVs) on real inputs, so integration problems
 surface before the final evaluation runs. It is deliberately small and uses the
 same methods and defaults as ``timbrelio.evaluate`` (seeded PCA/UMAP, k-means with
-k=8, HDBSCAN 15/5, cosine 5-NN on standardized features).
+k=8, HDBSCAN 15/5, cosine 5-NN on standardized features). It also saves a third map,
+``SOM``: each track placed at its best-matching unit of a 20x20 self-organizing map
+(``timbrelio.mir.som``), with a small seeded offset inside the unit.
 
 It is NOT the evaluation of record. The final maps, clusters and neighbours come
 from Meet's ``timbrelio.project`` / ``timbrelio.handoff`` runs; this module only
@@ -40,6 +42,7 @@ from sklearn.neighbors import NearestNeighbors
 from sklearn.preprocessing import StandardScaler
 
 from timbrelio.integration.contract import NEIGHBOUR_COUNT, read_table
+from timbrelio.mir.som import som_coordinates
 
 
 def _version(package: str) -> str | None:
@@ -86,7 +89,7 @@ def _hdbscan(min_cluster_size: int, min_samples: int):
 
 def run(features: dict[str, Path], manifest_path: Path, destination: Path, seed: int = 42,
         clusters: int = 8, min_cluster_size: int = 15, min_samples: int = 5, umap_neighbors: int = 15,
-        umap_min_dist: float = 0.1, map_clustering: str = "kmeans") -> dict:
+        umap_min_dist: float = 0.1, map_clustering: str = "kmeans", som_size: int = 20) -> dict:
     if destination.exists():
         raise FileExistsError(destination)
     manifest = read_table(manifest_path).set_index("track_id")
@@ -111,6 +114,10 @@ def run(features: dict[str, Path], manifest_path: Path, destination: Path, seed:
             coords["UMAP"] = umap.UMAP(n_components=2, n_neighbors=umap_neighbors, min_dist=umap_min_dist,
                                        metric="cosine", random_state=seed, n_jobs=1).fit_transform(values)
             timings["umap_seconds"] = time.perf_counter() - start
+        if som_size:
+            start = time.perf_counter()
+            coords["SOM"], som_quality = som_coordinates(values, som_size, som_size, seed=seed)
+            timings["som_seconds"] = time.perf_counter() - start
         start = time.perf_counter()
         kmeans = KMeans(n_clusters=clusters, random_state=seed, n_init=10).fit_predict(values)
         timings["kmeans_seconds"] = time.perf_counter() - start
@@ -144,14 +151,17 @@ def run(features: dict[str, Path], manifest_path: Path, destination: Path, seed:
                          "hdbscan_clusters": int(len(set(density) - {-1})),
                          "hdbscan_noise_rate": float(np.mean(density == -1)),
                          "hdbscan_implementation": hdb_impl}
+        if som_size:
+            metrics[name]["som"] = som_quality
 
     run_info = {
         "purpose": "integration smoke run (not the evaluation of record)",
         "seed": seed,
         "config": {"clusters": clusters, "min_cluster_size": min_cluster_size, "min_samples": min_samples,
                    "umap_neighbors": umap_neighbors, "umap_min_dist": umap_min_dist,
-                   "map_cluster_labels": map_clustering, "neighbour_metric": "cosine, standardized original space"},
-        "projections": ["PCA", "UMAP"] if has_umap else ["PCA"],
+                   "map_cluster_labels": map_clustering, "neighbour_metric": "cosine, standardized original space",
+                   "som_grid": f"{som_size}x{som_size}" if som_size else None},
+        "projections": (["PCA", "UMAP"] if has_umap else ["PCA"]) + (["SOM"] if som_size else []),
         "umap_skipped": not has_umap,
         "track_count": len(ids),
         "excluded_by_alignment": {k: len(v) for k, v in excluded.items()},
@@ -186,9 +196,10 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--manifest", type=Path, required=True)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--map-clustering", choices=["kmeans", "hdbscan"], default="kmeans")
+    parser.add_argument("--som-size", type=int, default=20, help="SOM grid side; 0 skips the SOM map")
     args = parser.parse_args(argv)
     info = run(dict(args.features), args.manifest, args.destination, seed=args.seed,
-               map_clustering=args.map_clustering)
+               map_clustering=args.map_clustering, som_size=args.som_size)
     print(json.dumps({k: info[k] for k in ("track_count", "projections", "umap_skipped")}))
 
 

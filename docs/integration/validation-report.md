@@ -79,9 +79,9 @@ dependencies.
 
 | ID | Status now | Evidence | What closes it |
 |---|---|---|---|
-| R1 | Partial | 7,994/8,000 tracks, IDs aligned through every stage | Join official `genre_top` (I-04); list the 6 exclusions (I-05) |
+| R1 | Partial | 7,994/8,000 tracks, IDs aligned through every stage; 7,922 with genres derived from the tag hierarchy (I-11) | Join official `genre_top` (I-04); list the 6 exclusions (I-05) |
 | R2 | Partial | Conventional: 91 features for all tracks | OpenL3 vectors for the same IDs (I-09) |
-| R3 | Partial | Reproducible PCA map | UMAP for both representations from Meet's run |
+| R3 | Partial | Reproducible PCA and SOM maps | UMAP for both representations from Meet's run; browser SOM patch (I-10) |
 | R4 | Partial | k-means and HDBSCAN labels for every track | Meet's metric tables; HDBSCAN settings (I-08) |
 | R5 | **Pass** | Five original-space cosine neighbours per track, independently recomputed | — |
 | R6 | Partial | Browser loaders, projection selection and neighbour lookup work on real data | Manual session on the merged build with audio |
@@ -111,3 +111,26 @@ python -m timbrelio.integration.end_to_end tracks.json artifacts\integration-fin
 
 Then complete the manual items in [`requirements-checklist.md`](requirements-checklist.md).
 Record the `main` commit SHA, and update the table in section 3.
+
+## 6. Rerun with the SOM map and derived genres (8 December 2026)
+
+```bash
+python -m timbrelio.integration.end_to_end tracks.json <work> --derive-genres \
+    --browser-src <browser>/src
+```
+
+Same source data and environment as section 1, with two additions: the 20×20 SOM map
+(`timbrelio.mir.som`) and `--derive-genres` (I-11). Full output:
+[`evidence/validation-2026-12-08.md`](evidence/validation-2026-12-08.md),
+[`evidence/run-2026-12-08.json`](evidence/run-2026-12-08.json).
+
+- **0 errors, 2 warnings:** 72 tracks have no derivable genre, and audio paths were not checked.
+- All 7,994 IDs are preserved through every stage, including PCA map → SOM map.
+- SOM quality: quantization error 6.48, topographic error 0.082, no empty units, fitted in 2.8 s.
+- Saved neighbours match recomputed original-space cosine neighbours for 100% of 200 sampled seeds.
+- Browser loaders on PR #12's head list `['PCA']` (SOM rows ignored). With
+  [`browser-som-projection.patch`](browser-som-projection.patch) applied they list
+  `['PCA', 'SOM']`, and 50/50 sampled seeds return five on-map neighbours (slowest 4 ms).
+
+The MIR evaluation of these features (SOM quality, genre classification, retrieval) and the
+same analysis on Freesound sound effects are reported in [`../mir/README.md`](../mir/README.md).

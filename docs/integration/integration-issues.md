@@ -103,3 +103,23 @@ sensitivity study (his Objective 1, PI5), not a defect. The browser already show
 No OpenL3 vectors, FMA audio, official `tracks.csv` or timing measurements are in a
 location the team can all reach (Meet asked for these on PR #11). Until they are shared,
 R2, R3 (UMAP for both representations) and R6 playback can only be partially validated.
+
+## I-10 SOM map is saved but the browser does not show it yet
+
+**Problem.** The smoke run now saves a third map, `SOM` (20×20 self-organizing map,
+`timbrelio.mir.som`), for every representation. The browser lists only `PCA` and `UMAP`
+(`SUPPORTED_PROJECTIONS` in `src/timbrelio/ui/projection.py` and a hard-coded filter in
+`app.py`), so it silently ignores the SOM rows. Nothing breaks.
+**Fix.** [`browser-som-projection.patch`](browser-som-projection.patch) (3 lines, against
+`meet/browser-evaluation-track-ids` @ `4209ecf`). With the patch, the browser loaders list
+`['PCA', 'SOM']` on the real 7,994-track bundle and all 50 sampled seeds return five
+on-map neighbours ([evidence](evidence/validation-2026-12-08.md)). Owner: Aaron (browser).
+
+## I-11 Genre labels without the official tracks.csv
+
+**Problem.** `tracks.json` stores FMA genre *tags* (mostly sub-genres), so the browser's genre
+filter and colouring were empty until the official `tracks.csv` is shared (I-09).
+**Fix.** `--derive-genres` maps each tag to its FMA root (`timbrelio.mir.genres`). On the real
+export this resolves 7,922 of 7,994 tracks with no conflicting roots and 931–1,000 tracks per
+genre. The other 72 carry only cross-cutting tags such as *Holiday*. The manifest records
+`genre_source`, and the validator keeps R1 at *partial* until the official labels are joined.

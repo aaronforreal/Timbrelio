@@ -58,6 +58,10 @@ The cached application should respond to filtering and selection within two seco
 
 FMA contains audio, metadata, tags, a genre hierarchy, predefined splits, and precomputed features [8]. Timbrelio will use FMA Small: 8,000 balanced 30-second excerpts across eight top-level genres. This size is large enough for meaningful visualization while remaining practical before December 4. Genre labels will be used as imperfect reference labels for retrieval and clustering evaluation.
 
+### Freesound sound effects (ESC-50) — secondary dataset for the SOM analysis
+
+ESC-50 [20] contains 2,000 five-second clips cut from Freesound.org field recordings: 50 classes of 40 clips each, grouped into five major categories, with five predefined folds that keep clips from the same Freesound source file together. It is used to test the SOM, classification and retrieval pipeline on dedicated sound effects (Objective 3, PI5). The audio is not committed (CC BY-NC); it is cloned from `github.com/karolpiczak/ESC-50`.
+
 ### MTG-Jamendo — optional stretch dataset
 
 MTG-Jamendo contains more than 55,000 tracks with genre, instrument, and mood/theme tags [9]. Only a small reproducible subset will be considered, and only after the FMA system and evaluation are complete.
@@ -264,6 +268,16 @@ Core work takes priority over stretch goals. The team will review progress each 
 * **PI4 (expected):** Execute the complete workflow and document integration failures, missing outputs, and unexpected behavior.
 * **PI5 (advanced):** Produce an integration validation report documenting requirement coverage, successful end-to-end workflows, unresolved defects, and the reproducibility of the final system.
 
+### Objective 3: Self-Organizing Maps and MIR Evaluation (added after design-specification feedback)
+
+* **PI1 (basic):** Implement a self-organizing map and report quantization error, topographic error and a U-matrix.
+* **PI2 (basic):** Train the SOM on the FMA Small conventional features and measure how well its units group genres against a shuffled-label baseline.
+* **PI3 (expected):** Evaluate genre classification (k-NN, logistic regression, SVM, SOM unit vote) and query-by-example retrieval (precision@5) with artist-independent cross-validation.
+* **PI4 (expected):** Add the SOM as a third saved map in the integrated pipeline so that the browser can display it next to PCA and UMAP.
+* **PI5 (advanced):** Apply the same feature extraction, SOM, classification and retrieval to Freesound sound effects (ESC-50) and compare with the music results.
+
+Code: `src/timbrelio/mir/`. Results and report section: [`docs/mir/README.md`](docs/mir/README.md).
+
 
 
 ## 10. Related Work
@@ -327,3 +341,7 @@ FMA [8] supports the core experiment. MTG-Jamendo [9] and Music4All [10] show ho
 [18] B. Shneiderman, “The eyes have it: A task by data type taxonomy for information visualizations,” in *Proceedings of the IEEE Symposium on Visual Languages*, pp. 336–343, 1996. [doi:10.1109/VL.1996.545307](https://doi.org/10.1109/VL.1996.545307)
 
 [19] G. Tzanetakis, “MIR Program Kadenze: Course 2, Session 6 — clustering and visualization notebooks,” GitHub. [Repository](https://github.com/gtzan/mir_program_kadenze/tree/master/course2/session6)
+
+[20] K. J. Piczak, “ESC: Dataset for environmental sound classification,” in *Proceedings of the 23rd ACM International Conference on Multimedia*, pp. 1015–1018, 2015. [doi:10.1145/2733373.2806390](https://doi.org/10.1145/2733373.2806390)
+
+[21] J. Venna and S. Kaski, “Neighborhood preservation in nonlinear projection methods: An experimental study,” in *Artificial Neural Networks — ICANN 2001*, pp. 485–491, Springer, 2001. [doi:10.1007/3-540-44668-0_68](https://doi.org/10.1007/3-540-44668-0_68)

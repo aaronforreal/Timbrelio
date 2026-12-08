@@ -1,7 +1,7 @@
 """One command from Nick's export to a validated, browser-loadable bundle.
 
     python -m timbrelio.integration.end_to_end tracks.json WORK_DIR \
-        [--fma-tracks fma_metadata/tracks.csv] [--openl3 openl3.csv] \
+        [--fma-tracks fma_metadata/tracks.csv | --derive-genres] [--openl3 openl3.csv] \
         [--browser-src path/to/browser/src] [--audio-root path/to/fma_small] [--seed 42]
 
 Steps (each writes into WORK_DIR and refuses to overwrite earlier output):
@@ -30,6 +30,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("source", type=Path)
     parser.add_argument("work", type=Path)
     parser.add_argument("--fma-tracks", type=Path)
+    parser.add_argument("--derive-genres", action="store_true",
+                        help="without --fma-tracks, derive top-level genres from the FMA tag hierarchy")
     parser.add_argument("--openl3", type=Path, help="OpenL3 feature CSV (track_id + embedding columns)")
     parser.add_argument("--browser-src", type=Path)
     parser.add_argument("--audio-root", type=Path)
@@ -40,6 +42,8 @@ def main(argv: list[str] | None = None) -> int:
     adapter_args = [str(args.source), str(inputs)]
     if args.fma_tracks:
         adapter_args += ["--fma-tracks", str(args.fma_tracks)]
+    elif args.derive_genres:
+        adapter_args += ["--derive-genres"]
     nick_adapter.main(adapter_args)
 
     features = {"Conventional": inputs / "conventional.csv"}

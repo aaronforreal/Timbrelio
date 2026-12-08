@@ -134,17 +134,20 @@ def checklist(findings: list[Finding], coordinates: pd.DataFrame, run_info: dict
     reps = sorted(set(coordinates.representation))
     projections = sorted(set(coordinates.projection))
     has_genre = "genre" in manifest and manifest.genre.notna().any()
+    derived = has_genre and "genre_source" in manifest and manifest.genre_source.astype(str).str.startswith("derived").any()
     items = []
 
     def add(rid, status, evidence):
         items.append({"id": rid, "status": status, "evidence": evidence})
 
-    add("R1", "fail" if errors("features", "manifest") else ("pass" if has_genre and track_count >= FMA_SMALL_TRACKS * 0.99 else "partial"),
+    add("R1", "fail" if errors("features", "manifest") else ("pass" if has_genre and not derived and track_count >= FMA_SMALL_TRACKS * 0.99 else "partial"),
         f"{track_count} of {FMA_SMALL_TRACKS} FMA Small tracks with aligned IDs"
-        + ("" if has_genre else "; official top-level genres not yet joined"))
+        + ("" if has_genre and not derived else
+           "; top-level genres derived from the FMA tag hierarchy, official tracks.csv not yet joined" if derived else
+           "; official top-level genres not yet joined"))
     add("R2", "pass" if {"Conventional", "OpenL3"} <= set(reps) else "partial",
         f"representations present: {', '.join(reps)}")
-    add("R3", "pass" if projections == ["PCA", "UMAP"] and len(reps) == 2 and not errors("coordinates") else "partial",
+    add("R3", "pass" if {"PCA", "UMAP"} <= set(projections) and len(reps) == 2 and not errors("coordinates") else "partial",
         f"projections saved: {', '.join(projections)} for {', '.join(reps)}; seed {run_info.get('seed', 'unknown')}")
     add("R4", "partial", "k-means and HDBSCAN fitted in the run; evaluation metrics are recorded by Meet's evaluate/project runs")
     add("R5", "fail" if errors("neighbours") else "pass",

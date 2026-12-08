@@ -48,7 +48,7 @@ fails in either representation is excluded from both and logged.
 |---|---|---|
 | `track_id` | text | unique within each (`representation`, `projection`) |
 | `representation` | text | `Conventional` or `OpenL3` |
-| `projection` | text | `PCA` or `UMAP` |
+| `projection` | text | `PCA`, `UMAP` or `SOM` (SOM: best-matching unit of a 20×20 map, seeded offset inside the unit) |
 | `x`, `y` | float | finite |
 | `cluster` | integer | `-1` = HDBSCAN noise; whole numbers only |
 | `title`, `artist`, `genre`, `audio_path`, `audio_status` | text | copied from the manifest by `track_id` |

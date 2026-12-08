@@ -26,6 +26,8 @@ Build SHA: `________`  Date: `________`  Checked by: `________`
 - [ ] **Auto** `coordinates.csv` has PCA and UMAP for both Conventional and OpenL3.
 - [ ] **Auto** Every map covers the same track IDs, with finite x/y.
 - [ ] **Auto** The seed is recorded in run metadata, and a rerun with the same seed reproduces the output.
+- [ ] **Auto** `coordinates.csv` also has a `SOM` map for every representation (Objective 3, PI4).
+- [ ] **Manual** With `browser-som-projection.patch` applied, the map can be switched to SOM.
 
 ## R4 — Cluster tracks
 
