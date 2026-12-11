@@ -27,3 +27,5 @@ data/*.csv
 .DS_Store
 Thumbs.db
 
+
+*.egg-info/
