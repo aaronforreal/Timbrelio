@@ -1,0 +1,55 @@
+{
+  "representation": "Conventional",
+  "seed": 42,
+  "track_count": 7994,
+  "features_sha256": "d023609979dca0c2bf2d70a13ee129c7809d7ac78123eadd2b653f31d3d80f5d",
+  "eligible_seeds": 7994,
+  "precision_at_5": 0.4425318989241932,
+  "configurations": {
+    "baseline": {
+      "seed": 42,
+      "neighbors": 5,
+      "umap_neighbors": 15,
+      "umap_min_dist": 0.1,
+      "clusters": 8,
+      "min_cluster_size": 15,
+      "min_samples": 5
+    },
+    "umap-n30": {
+      "seed": 42,
+      "neighbors": 5,
+      "umap_neighbors": 30,
+      "umap_min_dist": 0.1,
+      "clusters": 8,
+      "min_cluster_size": 15,
+      "min_samples": 5
+    },
+    "umap-dist05": {
+      "seed": 42,
+      "neighbors": 5,
+      "umap_neighbors": 15,
+      "umap_min_dist": 0.5,
+      "clusters": 8,
+      "min_cluster_size": 15,
+      "min_samples": 5
+    },
+    "hdb-size30": {
+      "seed": 42,
+      "neighbors": 5,
+      "umap_neighbors": 15,
+      "umap_min_dist": 0.1,
+      "clusters": 8,
+      "min_cluster_size": 30,
+      "min_samples": 5
+    },
+    "hdb-samples10": {
+      "seed": 42,
+      "neighbors": 5,
+      "umap_neighbors": 15,
+      "umap_min_dist": 0.1,
+      "clusters": 8,
+      "min_cluster_size": 15,
+      "min_samples": 10
+    }
+  }
+}

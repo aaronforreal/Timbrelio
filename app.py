@@ -458,6 +458,8 @@ def main() -> None:
         genres=st.session_state[GENRE_FILTER_KEY],
         clusters=st.session_state[CLUSTER_FILTER_KEY],
     )
+    from timbrelio.ui.hierarchy import navigate
+    filtered_coordinates, hierarchy_path = navigate(filtered_coordinates, f"{active_representation}:{active_projection}")
     representation_total = int(
         len(projected_coordinates)
     )
@@ -493,7 +495,7 @@ def main() -> None:
             color_by=color_label.lower(),
             selected_track_id=selected_track_id,
             highlighted_track_id=st.session_state.get(HIGHLIGHTED_NEIGHBOUR_KEY),
-            viewport_key=f"{active_representation}-{active_projection}",
+            viewport_key=f"{active_representation}-{active_projection}-{hierarchy_path}",
         ),
         use_container_width=True,
         theme=None,

@@ -1,0 +1,69 @@
+{
+  "tracks": 584,
+  "features": 13,
+  "archive_sha256": "e86197d0607e57ec39b7c1f3677adef4562aa2a5f4bf537106e66e9ffc34e1c5",
+  "metadata_sha256": "a30655f45f4a7b4f9dba2d6b51d78733be33687eae3e8b9795e2234d54ef4e56",
+  "seed": 42,
+  "results": {
+    "genre:artist_excluded=False": {
+      "eligible_seeds": 577,
+      "precision_at_5": 0.27833622183708845,
+      "random_precision_at_5": 0.18960138648180244,
+      "difference_artist_bootstrap_95ci": [
+        0.06562168359611885,
+        0.11083130591743837
+      ]
+    },
+    "instrument:artist_excluded=False": {
+      "eligible_seeds": 260,
+      "precision_at_5": 0.1876923076923077,
+      "random_precision_at_5": 0.15692307692307692,
+      "difference_artist_bootstrap_95ci": [
+        -1.999999999999888e-05,
+        0.0640352004110997
+      ]
+    },
+    "mood/theme:artist_excluded=False": {
+      "eligible_seeds": 202,
+      "precision_at_5": 0.046534653465346534,
+      "random_precision_at_5": 0.0297029702970297,
+      "difference_artist_bootstrap_95ci": [
+        -0.0009808823529411752,
+        0.034485175636480826
+      ]
+    },
+    "genre:artist_excluded=True": {
+      "eligible_seeds": 577,
+      "precision_at_5": 0.2734835355285962,
+      "random_precision_at_5": 0.18960138648180244,
+      "difference_artist_bootstrap_95ci": [
+        0.06336266517153594,
+        0.10601736881005173
+      ]
+    },
+    "instrument:artist_excluded=True": {
+      "eligible_seeds": 260,
+      "precision_at_5": 0.1853846153846154,
+      "random_precision_at_5": 0.1292307692307692,
+      "difference_artist_bootstrap_95ci": [
+        0.027736103312745647,
+        0.08421988766382359
+      ]
+    },
+    "mood/theme:artist_excluded=True": {
+      "eligible_seeds": 202,
+      "precision_at_5": 0.039603960396039604,
+      "random_precision_at_5": 0.024752475247524754,
+      "difference_artist_bootstrap_95ci": [
+        0.002185201595037661,
+        0.026883252548888518
+      ]
+    }
+  },
+  "limitations": [
+    "Single official shard 00, not a random sample of the full dataset.",
+    "Official Essentia descriptors differ from FMA librosa features; scores are not a controlled cross-dataset comparison.",
+    "Unannotated tags are treated as nonmatches; metadata is incomplete.",
+    "Bootstrap intervals are descriptive; this is not an artist-held-out trained model."
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "tracks": 7994,
+  "startup_seconds": 0.9854455420281738,
+  "hierarchy_interaction_seconds": 0.07969141699140891,
+  "environment": "macOS ARM, Streamlit AppTest server execution",
+  "scope": "Real FMA bundle startup and hierarchy interaction; not human/browser end-to-end latency"
+}
