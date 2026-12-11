@@ -61,7 +61,7 @@ The five neighbours come from cosine distance on standardized original features.
 
 ## Project usability study
 
-Recruit 4–6 classmates and obtain voluntary participation. Use anonymous codes. Use the same integrated browser build, artifacts and playable seed for all participants. Check the controls before starting. Reset the app before each task and time from the end of the instruction to completion or abandonment. Record assistance and observations separately. Aaron’s three-session pilot informed this protocol and must be counted separately.
+Recruit 4–6 classmates and obtain voluntary participation. Use anonymous codes. Use the same integrated browser build, artifacts and playable seed for all participants. Check the controls before starting. Reset the app before each task and time from the end of the instruction to completion or abandonment. Record assistance and observations separately. Aaron’s three session records are labelled practice examples, not observed participant evidence. Use them only to rehearse the protocol; exclude their illustrative counts and timings from the measured study. Any future observed pilot must identify its exact build and inputs and be reported separately.
 
 | Task | Instruction | Observable completion |
 | --- | --- | --- |
