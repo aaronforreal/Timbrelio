@@ -37,7 +37,7 @@ def test_both_lists_same_seed_and_shared_rows_have_unique_widget_keys():
     assert not app.exception
     assert app.session_state["selected_track_id"] == "TRK-0001"
     assert app.session_state["highlighted_neighbour_id"] == "TRK-0009"
-    app.radio[1].set_value("Cluster").run()
+    app.radio[0].set_value("Cluster").run()
     assert not app.exception
     assert sum(c.value.startswith("RANK ") for c in app.caption) == 10
     app.radio(key="neighbour-view").set_value("Single representation").run()

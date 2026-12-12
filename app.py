@@ -8,7 +8,8 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 
-from timbrelio.ui.data import CoordinateDataError, read_coordinates
+from timbrelio.ui.artifacts import load_coordinates, load_neighbours
+from timbrelio.ui.data import CoordinateDataError
 from timbrelio.ui.filters import (
     default_representation,
     filter_coordinates,
@@ -16,18 +17,19 @@ from timbrelio.ui.filters import (
     sorted_options,
 )
 from timbrelio.ui.map import build_coordinate_map
-from timbrelio.ui.projection import (
-    SUPPORTED_PROJECTIONS, available_projections, coordinates_for_projection, default_projection,
-)
 from timbrelio.ui.neighbours import (
     RESULT_LIMIT,
     NeighbourDataError,
     NeighbourResult,
     neighbours_for_seed,
-    read_neighbours,
 )
 from timbrelio.ui.playback import PlaybackRow, comparison_playback_rows
 from timbrelio.ui.representation import compare_neighbours
+from timbrelio.ui.projection import (
+    available_projections,
+    coordinates_for_projection,
+    default_projection,
+)
 from timbrelio.ui.theme import APP_CSS
 from timbrelio.ui.track import (
     TrackDetails,
@@ -36,50 +38,23 @@ from timbrelio.ui.track import (
 )
 
 DEFAULT_COORDINATES_PATH = Path("data/sample_coordinates.csv")
-REPRESENTATION_FILTER_KEY = "map_representation"
-GENRE_FILTER_KEY = "map_genres"
-CLUSTER_FILTER_KEY = "map_clusters"
-
-
 DEFAULT_AUDIO_ROOT = Path("data/audio")
 DEFAULT_NEIGHBOURS_PATH = Path("data/sample_neighbours.csv")
 DEFAULT_OPENL3_NEIGHBOURS_PATH = Path("data/sample_openl3_neighbours.csv")
 SELECTED_TRACK_KEY = "selected_track_id"
-PROJECTION_KEY = "map_projection"
-
 HIGHLIGHTED_NEIGHBOUR_KEY = "highlighted_neighbour_id"
 
 
-@st.cache_data(show_spinner=False)
-def load_coordinates(path: str, modified_at: int | None):
-    """Load an immutable coordinate artifact once per path and file change."""
-
-    del modified_at
-    return read_coordinates(Path(path))
-
-
-@st.cache_data(show_spinner=False)
-def load_neighbours(path: str, modified_at: int | None):
-    """Load immutable, precomputed neighbour results once per file change."""
-
-    del modified_at
-    return read_neighbours(Path(path))
+REPRESENTATION_FILTER_KEY = "map_representation"
+GENRE_FILTER_KEY = "map_genres"
+CLUSTER_FILTER_KEY = "map_clusters"
+PROJECTION_KEY = "map_projection"
 
 
 def configured_coordinates_path() -> Path:
     """Return the configured artifact path or the bundled sample."""
 
     return Path(os.environ.get("TIMBRELIO_COORDINATES_PATH", DEFAULT_COORDINATES_PATH))
-
-
-def reset_map_filters(
-    representation: str, genres: list[str], clusters: list[str]
-) -> None:
-    """Restore the complete default map view."""
-
-    st.session_state[REPRESENTATION_FILTER_KEY] = representation
-    st.session_state[GENRE_FILTER_KEY] = genres
-    st.session_state[CLUSTER_FILTER_KEY] = clusters
 
 
 def configured_audio_root() -> Path:
@@ -243,7 +218,7 @@ def render_representation_comparison(
         try:
             if path is None:
                 raise NeighbourDataError("No neighbour artifact configured.")
-            saved = load_neighbours(str(path), path.stat().st_mtime_ns)
+            saved = load_neighbours(path)
             results[representation] = neighbours_for_seed(
                 saved, coordinates,
                 seed_track_id=seed.track_id, representation=representation,
@@ -311,6 +286,16 @@ def render_representation_comparison(
                         st.rerun()
 
 
+def reset_map_filters(
+    representation: str, genres: list[str], clusters: list[str]
+) -> None:
+    """Restore the complete default map view."""
+
+    st.session_state[REPRESENTATION_FILTER_KEY] = representation
+    st.session_state[GENRE_FILTER_KEY] = genres
+    st.session_state[CLUSTER_FILTER_KEY] = clusters
+
+
 def main() -> None:
     st.set_page_config(
         page_title="Timbrelio · Explore the soundscape",
@@ -351,10 +336,7 @@ def main() -> None:
     )
 
     try:
-        modified_at = (
-            coordinates_path.stat().st_mtime_ns if coordinates_path.exists() else None
-        )
-        coordinates = load_coordinates(str(coordinates_path), modified_at)
+        coordinates = load_coordinates(coordinates_path)
     except (CoordinateDataError, FileNotFoundError, OSError) as error:
         st.error("The coordinate map could not be loaded.", icon="⚠️")
         st.markdown(
@@ -372,13 +354,20 @@ def main() -> None:
         )
         return
 
-    representations = sorted_options(coordinates.loc[
-        coordinates["projection"].isin(SUPPORTED_PROJECTIONS), "representation"
-    ])
-    if not representations:
-        st.warning("This artifact has no supported PCA or UMAP coordinates. Add a "
-                   "`projection` column with saved `PCA` or `UMAP` rows.", icon="⚠️")
-        return
+    color_label = st.radio(
+        "Colour points by",
+        options=("Genre", "Cluster"),
+        horizontal=True,
+        help="The legend and point colours update without changing track coordinates.",
+    )
+
+
+    supported_coordinates = coordinates.loc[
+        coordinates["projection"].isin(("PCA", "UMAP"))
+    ]
+    representations = sorted_options(
+        (supported_coordinates if not supported_coordinates.empty else coordinates)["representation"]
+    )
     genres = sorted_options(coordinates["genre"])
     clusters = sorted_options(coordinates["cluster"])
     default_representation_name = default_representation(representations)
@@ -432,18 +421,37 @@ def main() -> None:
 
     active_representation = st.session_state[REPRESENTATION_FILTER_KEY]
     projections = available_projections(coordinates, representation=active_representation)
+    if not projections and coordinates["projection"].eq("Unspecified").all():
+        projections = ["Unspecified"]
+    if not projections:
+        st.warning(
+            "This artifact has no supported PCA or UMAP coordinates. Add a "
+            "`projection` column with saved `PCA` or `UMAP` rows.",
+            icon="⚠️",
+        )
+        return
+
     if st.session_state.get(PROJECTION_KEY) not in projections:
         st.session_state[PROJECTION_KEY] = default_projection(projections)
+
     active_projection = st.radio(
-        "Projection", options=projections, key=PROJECTION_KEY, horizontal=True,
+        "Projection",
+        options=projections,
+        key=PROJECTION_KEY,
+        horizontal=True,
         disabled=len(projections) == 1,
         help="Switch between saved coordinates; Timbrelio never fits PCA or UMAP here.",
     )
     if len(projections) == 1:
-        st.caption(f"Only {active_projection} coordinates are available for {active_representation}.")
-    projected_coordinates = coordinates_for_projection(
-        coordinates, representation=active_representation, projection=active_projection,
-    )
+        st.caption(
+            f"Only {active_projection} coordinates are available for "
+            f"{active_representation}."
+        )
+
+    projected_coordinates = (coordinates.loc[coordinates["representation"].eq(active_representation)].copy()
+        if active_projection == "Unspecified" else coordinates_for_projection(
+            coordinates, representation=active_representation, projection=active_projection))
+
     filtered_coordinates = filter_coordinates(
         projected_coordinates,
         representation=active_representation,
@@ -462,16 +470,10 @@ def main() -> None:
     if selection_cleared:
         st.info("The selected track was cleared because it is outside the active filters.")
 
-    color_label = st.radio(
-        "Colour points by",
-        options=("Genre", "Cluster"),
-        horizontal=True,
-        help="The legend and point colours update without changing track coordinates.",
-    )
 
     st.markdown(
         f'<div class="map-meta"><span>{active_representation.upper()} · '
-        f'{active_projection} · {color_label.upper()}</span><strong>{len(filtered_coordinates):,} of '
+        f'{color_label.upper()}</span><strong>{len(filtered_coordinates):,} of '
         f"{representation_total:,} tracks</strong></div>",
         unsafe_allow_html=True,
     )
@@ -490,9 +492,8 @@ def main() -> None:
             filtered_coordinates,
             color_by=color_label.lower(),
             selected_track_id=selected_track_id,
-            viewport_key=f"{active_representation}-{active_projection}",
-
             highlighted_track_id=st.session_state.get(HIGHLIGHTED_NEIGHBOUR_KEY),
+            viewport_key=f"{active_representation}-{active_projection}",
         ),
         use_container_width=True,
         theme=None,
@@ -509,7 +510,7 @@ def main() -> None:
     if (
         event_track_id is not None
         and event_track_id != selected_track_id
-        and event_track_id in set(filtered_coordinates["track_id"])
+        and filtered_coordinates["track_id"].eq(event_track_id).any()
     ):
         st.session_state[SELECTED_TRACK_KEY] = event_track_id
         st.session_state.pop(HIGHLIGHTED_NEIGHBOUR_KEY, None)
@@ -519,8 +520,6 @@ def main() -> None:
         "Hover for metadata or select a point to inspect and play the track."
     )
 
-    st.caption("Projection changes only the saved map coordinates. Neighbours are retrieved "
-               "from the original feature space, not from 2-D map distance.")
     if selected_track_id is None:
         st.info("Select a point on the map to inspect its track details and audio.")
         return
@@ -543,17 +542,11 @@ def main() -> None:
 
     if neighbours_path is None:
         st.info("Saved neighbours are not configured. Set TIMBRELIO_NEIGHBOURS_PATH for this map.")
-        render_comparison_playback(details, [], filtered_coordinates)
+        render_comparison_playback(details, [], coordinates)
         return
 
     try:
-        neighbours_modified_at = (
-            neighbours_path.stat().st_mtime_ns if neighbours_path.exists() else None
-        )
-        neighbours = load_neighbours(
-            str(neighbours_path),
-            neighbours_modified_at,
-        )
+        neighbours = load_neighbours(neighbours_path)
     except (NeighbourDataError, FileNotFoundError, OSError) as error:
         st.warning("Saved neighbours could not be loaded.", icon="⚠️")
         st.caption(str(error))
@@ -569,6 +562,10 @@ def main() -> None:
             representation=details.representation,
         ),
         filtered_coordinates,
+    )
+    st.caption(
+        "Projection changes only the saved map coordinates. Neighbours are retrieved "
+        "from the original feature space, not from 2-D map distance."
     )
 
 

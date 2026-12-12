@@ -22,10 +22,10 @@ def test_app_starts_with_bundled_coordinates(monkeypatch):
     assert app.selectbox[0].label == "Representation"
     assert app.selectbox[0].value == "Conventional"
     assert [widget.label for widget in app.multiselect] == ["Genres", "Clusters"]
-    assert app.radio[0].label == "Projection"
-    assert app.radio[0].value == "UMAP"
-    assert app.radio[1].label == "Colour points by"
-    assert app.radio[1].value == "Genre"
+    assert app.radio[1].label == "Projection"
+    assert app.radio[1].value == "UMAP"
+    assert app.radio[0].label == "Colour points by"
+    assert app.radio[0].value == "Genre"
     assert len(app.get("plotly_chart")) == 1
 
 
@@ -33,10 +33,10 @@ def test_app_switches_map_colour_mode(monkeypatch):
     monkeypatch.delenv("TIMBRELIO_COORDINATES_PATH", raising=False)
     app = AppTest.from_file("app.py", default_timeout=15).run()
 
-    app.radio[1].set_value("Cluster").run()
+    app.radio[0].set_value("Cluster").run()
 
     assert not app.exception
-    assert app.radio[1].value == "Cluster"
+    assert app.radio[0].value == "Cluster"
     assert len(app.get("plotly_chart")) == 1
 
 
@@ -44,10 +44,10 @@ def test_app_switches_between_saved_projections(monkeypatch):
     monkeypatch.delenv("TIMBRELIO_COORDINATES_PATH", raising=False)
     app = AppTest.from_file("app.py", default_timeout=15).run()
 
-    app.radio[0].set_value("PCA").run()
+    app.radio(key="map_projection").set_value("PCA").run()
 
     assert not app.exception
-    assert app.radio[0].value == "PCA"
+    assert app.radio(key="map_projection").value == "PCA"
     assert app.session_state["map_projection"] == "PCA"
     assert len(app.get("plotly_chart")) == 1
 
@@ -145,7 +145,7 @@ def test_selected_track_details_survive_colour_change(monkeypatch):
     assert app.button[1].label == "Audio unavailable"
     assert app.button[1].disabled
 
-    app.radio[1].set_value("Cluster").run()
+    app.radio[0].set_value("Cluster").run()
 
     assert not app.exception
     assert app.session_state["selected_track_id"] == "TRK-0001"
@@ -271,7 +271,7 @@ def test_app_reaches_supported_map_in_another_representation(monkeypatch, tmp_pa
     monkeypatch.setenv("TIMBRELIO_COORDINATES_PATH", str(artifact))
     app = AppTest.from_file("app.py", default_timeout=15).run()
     assert not app.exception
-    assert app.radio[0].value == "PCA"
+    assert app.radio[1].value == "PCA"
     assert len(app.get("plotly_chart")) == 1
     assert any("OpenL3" in c.value for c in app.caption)
     assert not app.warning

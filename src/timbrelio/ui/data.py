@@ -128,4 +128,3 @@ def _normalized_projection_column(coordinates: pd.DataFrame) -> pd.Series:
     )
     normalized = values.str.casefold().map(PROJECTION_LABELS)
     return normalized.fillna(values).astype("string")
-
