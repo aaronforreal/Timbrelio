@@ -538,7 +538,7 @@ def main() -> None:
         key="neighbour-view",
     )
     if mode == "Compare Conventional / OpenL3":
-        render_representation_comparison(details, coordinates)
+        render_representation_comparison(details, filtered_coordinates)
         return
 
     if neighbours_path is None:

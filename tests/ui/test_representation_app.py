@@ -37,7 +37,7 @@ def test_both_lists_same_seed_and_shared_rows_have_unique_widget_keys():
     assert not app.exception
     assert app.session_state["selected_track_id"] == "TRK-0001"
     assert app.session_state["highlighted_neighbour_id"] == "TRK-0009"
-    app.radio[0].set_value("Cluster").run()
+    app.radio[1].set_value("Cluster").run()
     assert not app.exception
     assert sum(c.value.startswith("RANK ") for c in app.caption) == 10
     app.radio(key="neighbour-view").set_value("Single representation").run()
@@ -99,7 +99,7 @@ def test_combined_artifact_ranks_metrics_partial_lists_and_seed_isolation(monkey
 
 def test_custom_coordinates_do_not_use_synthetic_neighbours(monkeypatch, tmp_path):
     path = tmp_path / "coords.csv"
-    path.write_text("track_id,x,y\nTRK-0001,0,0\n")
+    path.write_text("track_id,x,y,projection\nTRK-0001,0,0,UMAP\n")
     monkeypatch.setenv("TIMBRELIO_COORDINATES_PATH", str(path))
     app = comparison_app()
     assert sum(c.value.startswith("RANK ") for c in app.caption) == 0
@@ -119,8 +119,8 @@ def test_both_sides_audio_matches_ids_and_missing_clips_keep_rank(monkeypatch, t
         audio.writeframes(b"\x01\x00" * 80)
     coords = tmp_path / "coords.csv"
     coords.write_text(
-        "track_id,x,y,title,audio_path\n"
-        "SEED,0,0,Seed,clip.wav\nA,1,1,First,first.wav\nB,2,2,Second,missing.wav\n"
+        "track_id,x,y,title,audio_path,projection\n"
+        "SEED,0,0,Seed,clip.wav,UMAP\nA,1,1,First,first.wav,UMAP\nB,2,2,Second,missing.wav,UMAP\n"
     )
     saved = tmp_path / "saved.csv"
     saved.write_text(
