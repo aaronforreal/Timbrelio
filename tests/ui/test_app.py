@@ -392,10 +392,10 @@ def test_seed_and_neighbours_share_one_ordered_playback_region(monkeypatch, tmp_
     write_wav(audio_root / "second.wav")
     coordinates = tmp_path / "coordinates.csv"
     coordinates.write_text(
-        "track_id,x,y,title,artist,genre,cluster,representation,audio_path\n"
-        "SEED,0,0,Seed,Artist S,Jazz,0,Conventional,seed.wav\n"
-        "N-1,1,1,First,Artist 1,Rock,1,Conventional,missing.wav\n"
-        "N-2,2,2,Second,Artist 2,Pop,2,Conventional,second.wav\n",
+        "track_id,x,y,title,artist,genre,cluster,representation,audio_path,projection\n"
+        "SEED,0,0,Seed,Artist S,Jazz,0,Conventional,seed.wav,UMAP\n"
+        "N-1,1,1,First,Artist 1,Rock,1,Conventional,missing.wav,UMAP\n"
+        "N-2,2,2,Second,Artist 2,Pop,2,Conventional,second.wav,UMAP\n",
         encoding="utf-8",
     )
     neighbours = tmp_path / "neighbours.csv"

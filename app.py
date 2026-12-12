@@ -413,7 +413,7 @@ def main() -> None:
 
     if neighbours_path is None:
         st.info("Saved neighbours are not configured. Set TIMBRELIO_NEIGHBOURS_PATH for this map.")
-        render_comparison_playback(details, [], coordinates)
+        render_comparison_playback(details, [], filtered_coordinates)
         return
 
     try:
@@ -427,7 +427,7 @@ def main() -> None:
     except (NeighbourDataError, FileNotFoundError, OSError) as error:
         st.warning("Saved neighbours could not be loaded.", icon="⚠️")
         st.caption(str(error))
-        render_comparison_playback(details, [], coordinates)
+        render_comparison_playback(details, [], filtered_coordinates)
         return
 
     render_comparison_playback(
@@ -438,7 +438,7 @@ def main() -> None:
             seed_track_id=details.track_id,
             representation=details.representation,
         ),
-        coordinates,
+        filtered_coordinates,
     )
 
 
