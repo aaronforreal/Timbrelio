@@ -1,7 +1,7 @@
 name: Analysis checks
 on:
   push:
-    branches: ["meet/objective_1", "meet/project-evaluation"]
+    branches: ["main", "meet/objective_1", "meet/project-evaluation"]
   pull_request:
   workflow_dispatch:
 jobs:
@@ -41,6 +41,7 @@ jobs:
           fixture(folder)
           assemble(folder / "Conventional", folder / "OpenL3", folder / "manifest.csv", folder / "bundle")
           PYTHON
+          python tests/integration/check_evaluation_browser.py "$SMOKE_DIR/bundle" "$SMOKE_DIR"
           cd browser-checkout
           PYTHONPATH="$PWD/src" python ../tests/integration/check_evaluation_browser.py "$SMOKE_DIR/bundle" "$SMOKE_DIR"
       - name: Fetch the official ISMIR template repository
@@ -95,4 +96,4 @@ jobs:
           path: browser-checkout
           persist-credentials: false
       - name: Verify pretrained extraction, resume and paired audio-to-browser workflow
-        run: python tests/integration/check_openl3.py "$RUNNER_TEMP/openl3-check" "$PWD/browser-checkout"
+        run: python tests/integration/check_openl3.py "$RUNNER_TEMP/openl3-check" "$PWD"
