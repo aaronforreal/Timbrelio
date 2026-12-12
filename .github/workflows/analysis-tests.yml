@@ -1,0 +1,98 @@
+name: Analysis checks
+on:
+  push:
+    branches: ["meet/objective_1", "meet/project-evaluation"]
+  pull_request:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -e '.[analysis,dev]'
+      - name: Check required analysis packages
+        run: python -c 'import umap, hdbscan, streamlit'
+      - name: Test analysis and browser
+        run: python -m pytest
+      - name: Check out the combined browser with the FMA ID fix
+        uses: actions/checkout@v4
+        with:
+          ref: 4209ecfb1457dd689d16c2d95820db8474a6e985
+          path: browser-checkout
+          persist-credentials: false
+      - name: Test the combined browser independently
+        working-directory: browser-checkout
+        run: PYTHONPATH=src python -m pytest
+      - name: Exercise exported maps, neighbour ranks and playback controls
+        run: |
+          export SMOKE_DIR="$RUNNER_TEMP/browser-evaluation"
+          mkdir -p "$SMOKE_DIR"
+          PYTHONPATH=tests python - <<'PYTHON'
+          import os
+          from pathlib import Path
+          from test_handoff_paper import fixture
+          from timbrelio.handoff import assemble
+
+          folder = Path(os.environ["SMOKE_DIR"])
+          fixture(folder)
+          assemble(folder / "Conventional", folder / "OpenL3", folder / "manifest.csv", folder / "bundle")
+          PYTHON
+          cd browser-checkout
+          PYTHONPATH="$PWD/src" python ../tests/integration/check_evaluation_browser.py "$SMOKE_DIR/bundle" "$SMOKE_DIR"
+      - name: Fetch the official ISMIR template repository
+        uses: actions/checkout@v4
+        with:
+          repository: ismir/paper_templates_archive
+          ref: 6895566a4fe81248e60896badf673af54ee9c698
+          path: template-source
+          persist-credentials: false
+      - name: Compile evaluation paper with synthetic test evidence
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends texlive-latex-extra texlive-fonts-recommended
+          export TEXDIR="$RUNNER_TEMP/evaluation-paper"
+          mkdir -p "$TEXDIR"
+          cp -RL template-source/2026/latex/. "$TEXDIR/"
+          PYTHONPATH=tests python - <<'PY'
+          import os
+          from pathlib import Path
+          from test_handoff_paper import fixture
+          from timbrelio.paper import paper
+
+          folder = Path(os.environ["TEXDIR"])
+          fixture(folder)
+          (folder / "evaluation.tex").write_text(paper(folder / "Conventional", folder / "OpenL3", folder))
+          PY
+          cd "$TEXDIR"
+          pdflatex -interaction=nonstopmode -halt-on-error evaluation.tex
+          test -s evaluation.pdf
+  openl3:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CUDA_VISIBLE_DEVICES: '-1'
+      TF_NUM_INTEROP_THREADS: '1'
+      TF_NUM_INTRAOP_THREADS: '2'
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install audio decoder and pinned OpenL3 runtime
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libsndfile1 ffmpeg
+          python -m pip install -r requirements-openl3.txt
+          python -m pip install -e '.[analysis,dev]'
+      - uses: actions/checkout@v4
+        with:
+          ref: 4209ecfb1457dd689d16c2d95820db8474a6e985
+          path: browser-checkout
+          persist-credentials: false
+      - name: Verify pretrained extraction, resume and paired audio-to-browser workflow
+        run: python tests/integration/check_openl3.py "$RUNNER_TEMP/openl3-check" "$PWD/browser-checkout"
