@@ -1,0 +1,80 @@
+{
+  "grid": "20x20",
+  "s_main": 3,
+  "peaks": {
+    "3": [
+      {
+        "row": 7,
+        "col": 0,
+        "label": "Hip-Hop",
+        "purity": 0.6
+      },
+      {
+        "row": 19,
+        "col": 16,
+        "label": "Folk",
+        "purity": 0.5289855072463768
+      },
+      {
+        "row": 8,
+        "col": 14,
+        "label": "Folk",
+        "purity": 0.2677595628415301
+      },
+      {
+        "row": 18,
+        "col": 19,
+        "label": "Instrumental",
+        "purity": 0.5571428571428572
+      },
+      {
+        "row": 13,
+        "col": 19,
+        "label": "Instrumental",
+        "purity": 0.38345864661654133
+      },
+      {
+        "row": 3,
+        "col": 13,
+        "label": "Rock",
+        "purity": 0.6521739130434783
+      },
+      {
+        "row": 13,
+        "col": 0,
+        "label": "Hip-Hop",
+        "purity": 0.5955882352941176
+      },
+      {
+        "row": 5,
+        "col": 18,
+        "label": "Rock",
+        "purity": 0.3979591836734694
+      },
+      {
+        "row": 0,
+        "col": 4,
+        "label": "Electronic",
+        "purity": 0.5639097744360902
+      },
+      {
+        "row": 19,
+        "col": 9,
+        "label": "International",
+        "purity": 0.5725190839694656
+      },
+      {
+        "row": 12,
+        "col": 8,
+        "label": "Instrumental",
+        "purity": 0.29605263157894735
+      },
+      {
+        "row": 3,
+        "col": 5,
+        "label": "Hip-Hop",
+        "purity": 0.36507936507936506
+      }
+    ]
+  }
+}
