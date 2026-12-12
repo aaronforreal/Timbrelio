@@ -312,6 +312,7 @@ def main() -> None:
         st.markdown('<p class="brand-wordmark">timbrelio.</p>', unsafe_allow_html=True)
         st.markdown(
             "Browse a music collection by its projected audio characteristics. "
+            "Use genre, cluster, and representation filters to refine the map. "
             "Select a point to inspect its metadata and play available local audio."
         )
         st.divider()
