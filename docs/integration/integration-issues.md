@@ -1,21 +1,23 @@
 # Integration issues log
 
 *Hanif — Objective 1, PI4.* Issues found while connecting the components, how each was
-resolved, and what is still open. Checked against the branches as of 6 December 2026 (I-10 and I-11 added 8 December).
+resolved, and what is still open. Checked against the branches as of 6 December 2026 (I-10 and I-11 added 8 December;
+statuses updated and I-12 added 11 December).
 
 | ID | Issue | Where | Status |
 |---|---|---|---|
 | I-01 | Padded IDs turned into numbers | browser loaders, CSV import | Fixed (PR #12) and guarded |
-| I-02 | Only 46 of 91 conventional features reached the evaluation | `nick_features.py` | Resolved in adapter; decision needed |
+| I-02 | Only 46 of 91 conventional features reached the evaluation | `nick_features.py` | Fixed (Aaron `2f1aba0`); evaluation now uses all 91 |
 | I-03 | Windows, root-prefixed audio paths | `tracks.json` | Resolved in adapter |
-| I-04 | Genre tags are not the top-level reference genres | `tracks.json` | Open — needs `tracks.csv` |
-| I-05 | 6 tracks missing with no invalid-file log | Nick's loader | Open — list needed |
-| I-06 | Browser work spread across stacked, unmerged PRs | PRs #3–#13 | Merge order proposed; checked |
+| I-04 | Genre tags are not the top-level reference genres | `tracks.json` | Resolved in Meet's evaluation (official `genre_top` joined by padded ID) |
+| I-05 | 6 tracks missing with no invalid-file log | Nick's loader | Resolved — Nick's `invalid_tracks.json` lists the 6 IDs; cause not recorded |
+| I-06 | Browser work spread across stacked, unmerged PRs | PRs #3–#13 | Meet combined A9, #11 and #12 in `meet/advanced-completion`; this branch merges into it cleanly (tested 11 Dec); final merge planned later |
 | I-07 | Three runtimes with different Python/package pins | pyproject, OpenL3 | Managed by CSV-only hand-offs |
 | I-08 | HDBSCAN defaults leave many tracks as noise | clustering | Flagged to Meet |
 | I-09 | No OpenL3 vectors or FMA audio in a shared location yet | team | Open — blocks R2/R3/R6 |
-| I-10 | Browser ignores the saved SOM map | `ui/projection.py`, `app.py` | Patch written and tested; Aaron to apply |
-| I-11 | No genre labels without the official `tracks.csv` | `tracks.json` | Resolved with `--derive-genres`; official join still open |
+| I-10 | Browser ignores the saved SOM map | `ui/projection.py`, `app.py` | Patch ready and tested on the combined tree (`combined-build-som.patch`); apply at merge |
+| I-11 | No genre labels without the official `tracks.csv` | `tracks.json` | Resolved with `--derive-genres`; official join done in Meet's evaluation |
+| I-12 | Meet's real-data bundle builder exports no SOM map | `scripts/build_real_browser.py` | Fix ready and tested (`combined-build-som.patch`); apply at merge |
 
 ## I-01 Padded track IDs lost through CSV type inference
 
@@ -125,3 +127,22 @@ filter and colouring were empty until the official `tracks.csv` is shared (I-09)
 export this resolves 7,922 of 7,994 tracks with no conflicting roots and 931–1,000 tracks per
 genre. The other 72 carry only cross-cutting tags such as *Holiday*. The manifest records
 `genre_source`, and the validator keeps R1 at *partial* until the official labels are joined.
+
+## Update, 11 December 2026
+
+Meet pushed `meet/advanced-completion` (`2ccc4f4`): Aaron's A9 browser + PR #12 (padded IDs)
++ Meet's evaluation, with hierarchical browsing and MTG-Jamendo. It does not include this
+branch yet; the team will merge later.
+
+- **I-02** fixed by Aaron (`2f1aba0`); **I-04** official genres joined in Meet's evaluation;
+  **I-05** Nick's `invalid_tracks.json` lists 098565, 098567, 098569, 099134, 108925 and
+  133297 (the same six Meet reports; the cause is not recorded).
+- **Merge test.** Merging this branch into `meet/advanced-completion` gives one conflict
+  only, in `pyproject.toml` (both add an optional dependency group; keep both). On the
+  merged tree all non-UI tests pass (64 passed, 5 skipped for missing `umap`/`hdbscan`).
+- **I-12 Real-data bundle has no SOM map.** Meet's `scripts/build_real_browser.py` writes
+  PCA and UMAP rows only, so the SOM (Objective 3, PI4) would be missing from the browser
+  classmates use. [`combined-build-som.patch`](combined-build-som.patch) adds an offline
+  20×20 SOM with the same IDs, HDBSCAN labels, hierarchy and audio paths as PCA, applies
+  the I-10 browser change, and adds two tests. Apply after the merge with
+  `git apply docs/integration/combined-build-som.patch`.

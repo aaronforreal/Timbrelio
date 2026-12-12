@@ -3,8 +3,10 @@ import numpy as np
 
 
 class SOM:
-    def __init__(self, rows, cols, n_iter=40, sigma_start=None, sigma_end=0.7, seed=0):
-        self.rows, self.cols, self.n_iter = rows, cols, n_iter
+    def __init__(self, rows, cols, n_iter=40, sigma_start=None, sigma_end=0.7, seed=0, init="pca"):
+        if init not in ("pca", "random"):
+            raise ValueError("init must be 'pca' or 'random'")
+        self.rows, self.cols, self.n_iter, self.init = rows, cols, n_iter, init
         self.sigma_start = sigma_start or max(rows, cols) / 2
         self.sigma_end, self.seed = sigma_end, seed
         r, c = np.meshgrid(np.arange(rows), np.arange(cols), indexing="ij")
@@ -23,8 +25,13 @@ class SOM:
     def _dist2(self, X):
         return (X ** 2).sum(1)[:, None] - 2 * X @ self.W.T + (self.W ** 2).sum(1)[None]
 
+    def _init_random(self, X):
+        # Each unit starts at a different randomly chosen sample (seeded).
+        rng = np.random.default_rng(self.seed)
+        return X[rng.choice(len(X), self.rows * self.cols, replace=len(X) < self.rows * self.cols)].copy()
+
     def fit(self, X):
-        self.W = self._init_pca(X)
+        self.W = self._init_pca(X) if self.init == "pca" else self._init_random(X)
         sigmas = self.sigma_start * (self.sigma_end / self.sigma_start) ** (
             np.arange(self.n_iter) / max(self.n_iter - 1, 1))
         for sigma in sigmas:

@@ -97,6 +97,34 @@ were spread with a small random offset so that ties do not inflate the score.
 The SOM therefore preserves local similarity better than the linear map, which
 supports using it as a browsing interface.
 
+To compare the SOM with the maps used in the browser, we also used the
+project's own projection settings: the same 7{,}994 tracks and standardized
+91 features, $k=5$ and cosine distance in the original space. Under these
+settings the SOM scores a trustworthiness of 0.940, against 0.895 for UMAP
+and 0.833 for PCA (UMAP and PCA from the seed-42 baseline study). The original-space
+neighbour overlap tells a different story: 0.044 for the SOM against 0.084
+for UMAP and 0.015 for PCA. The SOM rarely places unrelated tracks next to
+each other, but it keeps fewer of each track's true five nearest
+neighbours, because tracks that share or touch a unit are only coarsely
+ordered. The SOM is therefore a good overview map, and the saved
+original-space neighbour list remains the right tool for finding similar
+tracks. These figures come from one seed; the SOM values are in
+\texttt{docs/mir/results/layout\_metrics\_k5\_cosine.json}.
+
+\paragraph{Sensitivity to initialization.} The SOM above starts from a
+linear (PCA) initialization, so it is deterministic. To check how much the
+results depend on this choice, we refitted the $20\times20$ SOM from five
+random initializations (seeds 0--4). The summary measures barely change:
+quantization error 6.47--6.48, topographic error 0.082--0.094, genre purity
+47.5--48.8\% (shuffled labels: 24.7\%) and trustworthiness 0.911--0.914
+across all six fits. The exact layout does change. Of the track pairs that
+one fit places on the same or adjacent units, 38\% on average (34--50\%) are
+also close in another fit, against 2\% expected by chance. The local
+grouping is therefore real but only partly repeatable, so conclusions should
+rest on the measures, not on where a genre happens to sit on one map. We
+keep the PCA initialization so that the browser shows the same map on every
+run.
+
 \paragraph{Islands of Music view.} Following \cite{pampalk2002sdh}, each track
 votes for its $s$ closest units with weights $s, s-1, \dots, 1$, normalized to sum
 to one. The resulting density is interpolated and drawn as contours

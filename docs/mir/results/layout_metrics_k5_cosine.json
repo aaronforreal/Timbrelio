@@ -1,0 +1,18 @@
+{
+  "tracks": 7994,
+  "features": 91,
+  "k": 5,
+  "metric": "cosine",
+  "PCA": {
+    "trustworthiness": 0.8328624003690221,
+    "neighbor_overlap": 0.015061295971978986
+  },
+  "SOM 20x20": {
+    "trustworthiness": 0.9396766645858423,
+    "neighbor_overlap": 0.044433324993745305,
+    "grid": "20x20",
+    "quantization_error": 6.478984442559084,
+    "topographic_error": 0.08193645233925444,
+    "empty_units": 0
+  }
+}

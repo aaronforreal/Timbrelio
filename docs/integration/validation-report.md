@@ -79,7 +79,7 @@ dependencies.
 
 | ID | Status now | Evidence | What closes it |
 |---|---|---|---|
-| R1 | Partial | 7,994/8,000 tracks, IDs aligned through every stage; 7,922 with genres derived from the tag hierarchy (I-11) | Join official `genre_top` (I-04); list the 6 exclusions (I-05) |
+| R1 | Partial (11 Dec: official genres joined by Meet; 6 exclusions listed) | 7,994/8,000 tracks, IDs aligned through every stage (I-04, I-05) | State in the report why the 6 tracks are excluded, or that the reason is unknown |
 | R2 | Partial | Conventional: 91 features for all tracks | OpenL3 vectors for the same IDs (I-09) |
 | R3 | Partial | Reproducible PCA and SOM maps | UMAP for both representations from Meet's run; browser SOM patch (I-10) |
 | R4 | Partial | k-means and HDBSCAN labels for every track | Meet's metric tables; HDBSCAN settings (I-08) |
@@ -135,3 +135,18 @@ Same source data and environment as section 1, with two additions: the 20×20 SO
 
 The MIR evaluation of these features (SOM quality, genre classification, retrieval) and the
 same analysis on Freesound sound effects are reported in [`../mir/README.md`](../mir/README.md).
+
+## 7. Rerun and merge test (11 December 2026)
+
+Same command and data as section 6, rerun from this branch merged into Meet's
+`meet/advanced-completion` (a local test merge; the team merge is planned later). Output:
+[`evidence/validation-2026-12-11.md`](evidence/validation-2026-12-11.md),
+[`evidence/run-2026-12-11.json`](evidence/run-2026-12-11.json).
+
+- **0 errors, 2 warnings** (the same as 8 December). All 7,994 IDs preserved through every
+  stage. With the SOM patch, the browser loaders list `['PCA', 'SOM']` and 50/50 sampled
+  seeds return five neighbours (slowest 4 ms).
+- **Same inputs as Meet.** PCA trustworthiness recomputed with his settings (k = 5,
+  cosine) is 0.8328624, identical to his `projection_metrics.csv`.
+- **Tests on the merged tree:** 64 passed, 5 skipped (need `umap`/`hdbscan`). The UI tests
+  need Streamlit and Plotly and must be run on the final machine.

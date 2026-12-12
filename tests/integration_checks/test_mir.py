@@ -90,3 +90,26 @@ def test_smoothed_data_histogram_votes():
         assert density.shape == (6, 6) and np.isclose(density.sum(), len(X))   # votes sum to 1 per item
     hits = np.bincount(som.bmu(X), minlength=36).reshape(6, 6)
     assert np.allclose(smoothed_data_histogram(som, X, 1), hits)            # s = 1 is the hit histogram
+
+
+def test_som_random_init_and_sensitivity_summary():
+    import numpy as np
+    import pytest
+    from timbrelio.mir.som import SOM
+    from timbrelio.mir.som_sensitivity import neighbourhood_agreement, run
+
+    rng = np.random.default_rng(1)
+    X = np.vstack([rng.normal(c * 5, 0.5, (30, 4)) for c in range(3)])
+    y = np.repeat(np.array(["a", "b", "c"]), 30)
+    a = SOM(4, 4, init="random", seed=3).fit(X)
+    b = SOM(4, 4, init="random", seed=3).fit(X)
+    assert np.array_equal(a.W, b.W)  # seeded random initialisation is reproducible
+    with pytest.raises(ValueError):
+        SOM(4, 4, init="kmeans")
+    grid = SOM(4, 4).grid[a.bmu(X)]
+    kept, chance = neighbourhood_agreement(grid, grid, np.arange(10))
+    assert kept == 1.0 and 0 < chance <= 1
+    result = run(X, y, size=4, seeds=(0, 1))
+    assert [f["init"] for f in result["fits"]] == ["pca", "random", "random"]
+    assert result["random_init_summary"]["genre_purity"]["min"] > 0.9  # well-separated clusters
+    assert len(result["assignment_ari"]["pairs"]) == 3
