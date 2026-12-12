@@ -13,7 +13,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: python -m pip install -e '.[analysis,dev,mir]'
+      - run: python -m pip install -e '.[analysis,dev]'
       - name: Check required analysis packages
         run: python -c 'import umap, hdbscan, streamlit'
       - name: Test analysis and browser
@@ -89,7 +89,7 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends libsndfile1 ffmpeg
           python -m pip install -r requirements-openl3.txt
-          python -m pip install -e '.[analysis,dev,mir]'
+          python -m pip install -e '.[analysis,dev]'
       - uses: actions/checkout@v4
         with:
           ref: 4209ecfb1457dd689d16c2d95820db8474a6e985

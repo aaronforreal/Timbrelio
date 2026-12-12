@@ -27,11 +27,6 @@ dev = [
 benchmark = [
   "websocket-client==1.9.0",
 ]
-mir = [
-  "scikit-learn>=1.4",
-  "scipy>=1.11",
-  "matplotlib>=3.8",
-]
 
 [tool.setuptools.packages.find]
 where = ["src"]
