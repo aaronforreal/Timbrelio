@@ -97,3 +97,18 @@ def test_selected_track_id_is_reapplied_to_the_correct_trace():
     }
     assert figure.layout.clickmode == "event+select"
 
+
+def test_map_viewport_revision_changes_only_with_coordinate_source():
+    pca = build_coordinate_map(
+        coordinate_frame(), color_by="genre", viewport_key="Conventional-PCA"
+    )
+    recolored_pca = build_coordinate_map(
+        coordinate_frame(), color_by="cluster", viewport_key="Conventional-PCA"
+    )
+    umap = build_coordinate_map(
+        coordinate_frame(), color_by="genre", viewport_key="Conventional-UMAP"
+    )
+
+    assert pca.layout.uirevision == recolored_pca.layout.uirevision
+    assert pca.layout.uirevision != umap.layout.uirevision
+

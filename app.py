@@ -15,6 +15,9 @@ from timbrelio.ui.filters import (
     sorted_options,
 )
 from timbrelio.ui.map import build_coordinate_map
+from timbrelio.ui.projection import (
+    SUPPORTED_PROJECTIONS, available_projections, coordinates_for_projection, default_projection,
+)
 from timbrelio.ui.theme import APP_CSS
 from timbrelio.ui.track import (
     AudioSource,
@@ -32,6 +35,7 @@ CLUSTER_FILTER_KEY = "map_clusters"
 
 DEFAULT_AUDIO_ROOT = Path("data/audio")
 SELECTED_TRACK_KEY = "selected_track_id"
+PROJECTION_KEY = "map_projection"
 
 
 @st.cache_data(show_spinner=False)
@@ -148,7 +152,13 @@ def main() -> None:
         )
         return
 
-    representations = sorted_options(coordinates["representation"])
+    representations = sorted_options(coordinates.loc[
+        coordinates["projection"].isin(SUPPORTED_PROJECTIONS), "representation"
+    ])
+    if not representations:
+        st.warning("This artifact has no supported PCA or UMAP coordinates. Add a "
+                   "`projection` column with saved `PCA` or `UMAP` rows.", icon="⚠️")
+        return
     genres = sorted_options(coordinates["genre"])
     clusters = sorted_options(coordinates["cluster"])
     default_representation_name = default_representation(representations)
@@ -201,14 +211,27 @@ def main() -> None:
         )
 
     active_representation = st.session_state[REPRESENTATION_FILTER_KEY]
+    projections = available_projections(coordinates, representation=active_representation)
+    if st.session_state.get(PROJECTION_KEY) not in projections:
+        st.session_state[PROJECTION_KEY] = default_projection(projections)
+    active_projection = st.radio(
+        "Projection", options=projections, key=PROJECTION_KEY, horizontal=True,
+        disabled=len(projections) == 1,
+        help="Switch between saved coordinates; Timbrelio never fits PCA or UMAP here.",
+    )
+    if len(projections) == 1:
+        st.caption(f"Only {active_projection} coordinates are available for {active_representation}.")
+    projected_coordinates = coordinates_for_projection(
+        coordinates, representation=active_representation, projection=active_projection,
+    )
     filtered_coordinates = filter_coordinates(
-        coordinates,
+        projected_coordinates,
         representation=active_representation,
         genres=st.session_state[GENRE_FILTER_KEY],
         clusters=st.session_state[CLUSTER_FILTER_KEY],
     )
     representation_total = int(
-        coordinates["representation"].eq(active_representation).sum()
+        len(projected_coordinates)
     )
 
     selected_track_id, selection_cleared = reconcile_selected_track(
@@ -228,7 +251,7 @@ def main() -> None:
 
     st.markdown(
         f'<div class="map-meta"><span>{active_representation.upper()} · '
-        f'{color_label.upper()}</span><strong>{len(filtered_coordinates):,} of '
+        f'{active_projection} · {color_label.upper()}</span><strong>{len(filtered_coordinates):,} of '
         f"{representation_total:,} tracks</strong></div>",
         unsafe_allow_html=True,
     )
@@ -247,6 +270,7 @@ def main() -> None:
             filtered_coordinates,
             color_by=color_label.lower(),
             selected_track_id=selected_track_id,
+            viewport_key=f"{active_representation}-{active_projection}",
         ),
         use_container_width=True,
         theme=None,
@@ -272,6 +296,8 @@ def main() -> None:
         "Hover for metadata or select a point to inspect and play the track."
     )
 
+    st.caption("Projection changes only the saved map coordinates. Neighbours are retrieved "
+               "from the original feature space, not from 2-D map distance.")
     if selected_track_id is None:
         st.info("Select a point on the map to inspect its track details and audio.")
         return
