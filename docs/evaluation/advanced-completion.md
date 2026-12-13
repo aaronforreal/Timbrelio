@@ -1,6 +1,6 @@
 # Advanced implementation and measured evidence
 
-This branch combines Aaron's A9 browser (including padded-ID fix #12) with Meet's evaluation #11, adds nested feature-space navigation, and evaluates official MTG-Jamendo descriptors. It does not include a final report or claim observed classmate sessions.
+This work adds nested feature-space navigation and an evaluation of official MTG-Jamendo descriptors to the integrated browser and OpenL3 workflow from #11 and #12.
 
 ## Hierarchical navigation
 
@@ -12,7 +12,7 @@ The offline builder standardizes original features, recursively partitions with 
 
 Official FMA Small audio and metadata checksums were verified. Nick's 7,994 records retain 91 features and join official top-level genres by padded ID. Missing export IDs: 098565, 098567, 098569, 099134, 108925, 133297. Their absence is measured; its cause is not inferred.
 
-The seed-42 conventional study completed all five configurations. Precision@5 is 0.4425319. Baseline HDBSCAN has two clusters, noise rate 0.4403302, silhouette 0.1342368 and ARI 0.0357741. K-means has eight clusters, silhouette 0.0446764 and ARI 0.1063562. Better silhouette alone does not establish better genre alignment or coverage. Raw summaries are in `docs/evidence/advanced`.
+The conventional study completed all five configurations for seeds 42 and 43. Precision@5 is 0.4425319. Baseline HDBSCAN has two clusters, noise rate 0.4403302, silhouette 0.1342368 and ARI 0.0357741. K-means has eight clusters, silhouette 0.0446764 and ARI 0.1063562. Better silhouette alone does not establish better genre alignment or coverage. On both seeds, UMAP with 15 neighbours and minimum distance 0.1 had the highest trustworthiness (0.895) and five-neighbour overlap (0.084–0.085) among the settings tested. Use it as the default exploratory map. The overlap is low enough that the browser should continue to use the saved original-space ranks for recommendations. For the HDBSCAN overlay, choose minimum cluster size 15 and min samples 5. Raising min samples to 10 increases silhouette but leaves 49.5% of tracks unclustered, up from 44.0%; raising minimum cluster size to 30 marks every track as noise. Keep the eight-cluster k-means result as a coverage and genre-agreement baseline. These choices are specific to the conventional FMA study. Raw summaries are in `docs/evidence/advanced` and its `seed-43` subdirectory.
 
 The real browser bundle combines PCA/UMAP, baseline HDBSCAN labels, all saved five-neighbour lists, audio paths and hierarchy. Server AppTest startup and hierarchy timing are recorded with their scope; these are not human completion times or physical-browser interaction measurements.
 
