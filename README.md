@@ -315,6 +315,8 @@ Meet also owns the previously unassigned OpenL3 extraction dependency. The
 audio-to-evaluation command and its isolated Python 3.11 runtime are documented
 in [the OpenL3 workflow](docs/evaluation/openl3.md).
 
+[Paired OpenL3 pilot and browser checks](docs/evidence/paired-pilot/README.md) · [Full conventional FMA study, hierarchical browsing and MTG-Jamendo](docs/evaluation/advanced-completion.md)
+
 [Projection and clustering implementation](MEETH_OBJECTIVE_1.md) · [Evaluation commands, study protocol and report handoff](docs/evaluation/README.md)
 
 ### Objective 1: Evaluate projection and clustering methods

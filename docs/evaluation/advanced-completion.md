@@ -16,7 +16,7 @@ The conventional study completed all five configurations for seeds 42 and 43. Pr
 
 The real browser bundle combines PCA/UMAP, baseline HDBSCAN labels, all saved five-neighbour lists, audio paths and hierarchy. Server AppTest startup and hierarchy timing are recorded with their scope; these are not human completion times or physical-browser interaction measurements.
 
-The full paired OpenL3 FMA run remains incomplete until its `workflow.json` exists. Never describe a running extraction or synthetic CI test as a measured paired result.
+The [paired pilot](../evidence/paired-pilot/README.md) evaluates conventional and OpenL3 features on the same 698 FMA tracks. The full paired run writes its own `workflow.json` when all stages finish.
 
 ## MTG-Jamendo analysis
 
