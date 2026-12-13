@@ -1,5 +1,7 @@
 # Meet’s evaluation workflow
 
+See the [full paired FMA results](../evidence/paired-full/README.md) for the measured comparison, settings and server timings. We omitted listening and classmate sessions. The observation protocol and related paper instructions below describe future work.
+
 Timbrelio compares how two audio feature representations retrieve similar tracks, preserve neighbours on a map, and support browsing. Run each representation on the same tracks with verified top-level genres. Archive the feature inputs and record the app commit, audio manifest, machine and dependency versions alongside the results.
 
 OpenL3 extraction is implemented and owned by Meet. To start with audio instead

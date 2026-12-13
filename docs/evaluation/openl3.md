@@ -88,10 +88,9 @@ OpenL3 vectors, resumes them, runs paired studies across two seeds and opens the
 bundle in the combined browser with playback controls. Generated audio and
 genre labels are software fixtures, not findings about FMA.
 
-The implementation does not supply actual FMA audio or metadata. Measured FMA
-results, reviewed settings, audible listening assessments, observed sessions
-with 4–6 classmates and final interpretation still require the real inputs.
-Use [the evaluation guide](README.md) for the evidence forms and paper command.
+The [full paired results](../evidence/paired-full/README.md) cover 7,993 matched
+tracks, settings across two seeds and browser timings. FMA audio and metadata
+remain local. We omitted the classmate study and listening assessments.
 
 Primary references: [OpenL3 tutorial](https://openl3.readthedocs.io/en/latest/tutorial.html),
 [API](https://openl3.readthedocs.io/en/latest/api.html),

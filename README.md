@@ -124,7 +124,7 @@ preprocessing -> feature extraction -> similarity / projection / clustering
 | Performance | Feature-extraction time, projection time, application load time, and interaction latency |
 | Usability | Completion and comments from 4–6 classmates performing three short browsing tasks |
 
-Genre is not a complete measure of perceived similarity. The report will therefore include several listening-based examples of useful and misleading neighbours.
+The [completed paired evaluation](docs/evidence/paired-full/README.md) measures genre agreement and server performance. The planned classmate study and listening assessments were omitted, so perceived similarity and usability remain untested.
 
 The minimum successful result is a reproducible end-to-end FMA Small pipeline and a working browser with map navigation, filters, playback, and nearest neighbours. MTG-Jamendo is not required for project completion.
 
@@ -315,7 +315,7 @@ Meet also owns the previously unassigned OpenL3 extraction dependency. The
 audio-to-evaluation command and its isolated Python 3.11 runtime are documented
 in [the OpenL3 workflow](docs/evaluation/openl3.md).
 
-[Paired OpenL3 pilot and browser checks](docs/evidence/paired-pilot/README.md) · [Full conventional FMA study, hierarchical browsing and MTG-Jamendo](docs/evaluation/advanced-completion.md)
+[Full paired FMA evaluation and browser checks](docs/evidence/paired-full/README.md) · [698-track pilot](docs/evidence/paired-pilot/README.md) · [Standalone conventional FMA study, hierarchical browsing and MTG-Jamendo](docs/evaluation/advanced-completion.md)
 
 [Projection and clustering implementation](MEETH_OBJECTIVE_1.md) · [Evaluation commands, study protocol and report handoff](docs/evaluation/README.md)
 
