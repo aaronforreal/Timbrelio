@@ -25,6 +25,17 @@ class Track:
         self.zcr_std = None
         self.rms_mean = None
         self.rms_std = None
+        self.chroma_mean = None
+        self.chroma_std = None
+        self.contrast_mean = None
+        self.contrast_std = None
+        self.rolloff_mean = None
+        self.rolloff_std = None
+        self.bandwidth_mean = None
+        self.bandwidth_std = None
+        self.tempo = None
+        self.onset_mean = None
+        self.onset_std = None
 
     def __str__(self):
         return f"id: {self.track_id}\nfilepath: {self.filepath}\nsample rate: {self.sample_rate}\ntitle: {self.title}\nartist: {self.artist}\nalbum: {self.album}\ngenres: {self.genres}"
@@ -38,6 +49,17 @@ class Track:
         print("zero crossings std: ", self.zcr_std)
         print("rms mean: ", self.rms_mean)
         print("rms std: ", self.rms_std)
+        print("chroma mean: ", self.chroma_mean)
+        print("chroma std: ", self.chroma_std)
+        print("contrast mean: ", self.contrast_mean)
+        print("contrast std: ", self.contrast_std)
+        print("rolloff mean: ", self.rolloff_mean)
+        print("rolloff std: ", self.rolloff_std)
+        print("bandwidth mean: ", self.bandwidth_mean)
+        print("bandwidth std: ", self.bandwidth_std)
+        print("tempo: ", self.tempo)
+        print("onset mean: ", self.onset_mean)
+        print("onset std: ", self.onset_std)
 
     def save(self):
         data = {
@@ -55,6 +77,17 @@ class Track:
             "zcr_mean": self.zcr_mean.tolist(),
             "zcr_std": self.zcr_std.tolist(),
             "rms_mean": self.rms_mean.tolist(),
-            "rms_std": self.rms_std.tolist()
+            "rms_std": self.rms_std.tolist(),
+            "chroma_mean": self.chroma_mean.tolist(),
+            "chroma_std": self.chroma_std.tolist(),
+            "contrast_mean": self.contrast_mean.tolist(),
+            "contrast_std": self.contrast_std.tolist(),
+            "rolloff_mean": self.rolloff_mean.tolist(),
+            "rolloff_std": self.rolloff_std.tolist(),
+            "bandwidth_mean": self.bandwidth_mean.tolist(),
+            "bandwidth_std": self.bandwidth_std.tolist(),
+            "tempo": self.tempo,
+            "onset_mean": self.onset_mean,
+            "onset_std": self.onset_std
         }
         return data

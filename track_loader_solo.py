@@ -46,6 +46,62 @@ def get_rms(track):
     track.rms_mean = rms_mean
     track.rms_std = rms_std
 
+# get the chroma stats
+def get_chroma(track):
+    chroma = librosa.feature.chroma_stft(y=track.audio, sr=track.sample_rate)
+
+    chroma_mean = np.mean(chroma, axis=1)
+    chroma_std = np.std(chroma, axis=1)
+
+    track.chroma_mean = chroma_mean
+    track.chroma_std = chroma_std
+
+# get spectral contrast stats
+def get_spectral_contrast(track):
+    contrast = librosa.feature.spectral_contrast(y=track.audio, sr=track.sample_rate)
+
+    contrast_mean = np.mean(contrast, axis=1)
+    contrast_std = np.std(contrast, axis=1)
+
+    track.contrast_mean = contrast_mean
+    track.contrast_std = contrast_std
+
+# get those dang fine roll-off stats you know what I mean
+def get_rolloff(track):
+    rolloff = librosa.feature.spectral_rolloff(y=track.audio, sr=track.sample_rate)
+
+    rolloff_mean = np.mean(rolloff, axis=1)
+    rolloff_std = np.std(rolloff, axis=1)
+
+    track.rolloff_mean = rolloff_mean
+    track.rolloff_std = rolloff_std
+
+# I mean like come on you know what this does at this point
+def get_bandwidth(track):
+    bandwidth = librosa.feature.spectral_bandwidth(y=track.audio, sr=track.sample_rate)
+
+    bandwidth_mean = np.mean(bandwidth, axis=1)
+    bandwidth_std = np.std(bandwidth, axis=1)
+
+    track.bandwidth_mean = bandwidth_mean
+    track.bandwidth_std = bandwidth_std
+
+# Tempo time, I'm making this a float so it goes into json better
+def get_tempo(track):
+    tempo, _ = librosa.beat.beat_track(y=track.audio, sr=track.sample_rate)
+
+    track.tempo = float(np.asarray(tempo).squeeze())
+
+# same thing as above but for onset stats
+def get_onset(track):
+    onset = librosa.onset.onset_strength(y=track.audio, sr=track.sample_rate)
+
+    onset_mean = np.mean(onset)
+    onset_std = np.std(onset)
+
+    track.onset_mean = float(onset_mean)
+    track.onset_std = float(onset_std)
+
 ### Loop over all songs
 path_og = Path("fma_small")
 invalid_files = []
@@ -95,6 +151,12 @@ get_mfcc(track)
 get_spectral_centroid(track)
 get_zero_crossings(track)
 get_rms(track)
+get_chroma(track)
+get_spectral_contrast(track)
+get_rolloff(track)
+get_bandwidth(track)
+get_tempo(track)
+get_onset(track)
 
 #print(track)
 data = track.save()
