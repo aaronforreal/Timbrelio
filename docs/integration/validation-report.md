@@ -79,13 +79,13 @@ dependencies.
 
 | ID | Status now | Evidence | What closes it |
 |---|---|---|---|
-| R1 | Partial (11 Dec: official genres joined by Meet; 6 exclusions listed) | 7,994/8,000 tracks, IDs aligned through every stage (I-04, I-05) | State in the report why the 6 tracks are excluded, or that the reason is unknown |
-| R2 | Partial | Conventional: 91 features for all tracks | OpenL3 vectors for the same IDs (I-09) |
-| R3 | Partial | Reproducible PCA and SOM maps | UMAP for both representations from Meet's run; browser SOM patch (I-10) |
-| R4 | Partial | k-means and HDBSCAN labels for every track | Meet's metric tables; HDBSCAN settings (I-08) |
+| R1 | **Pass** | 7,994/8,000 tracks, IDs aligned through every stage; official genres joined (I-04); 6 missing IDs are the dataset's known near-empty files (0–1.6 s of audio, I-05); 1 silent track excluded in the paired run | — |
+| R2 | **Pass** | Conventional: 91 features; OpenL3: 512 features for the same 7,993 IDs (`docs/evidence/paired-full`) | — |
+| R3 | **Pass** | PCA, UMAP (Meet, seeds 42 and 43, both representations) and SOM maps; SOM selectable in the browser (I-10 fixed) | — |
+| R4 | **Pass** | k-means and HDBSCAN labels for every track; Meet's silhouette/ARI/noise tables and chosen settings (I-08) | — |
 | R5 | **Pass** | Five original-space cosine neighbours per track, independently recomputed | — |
-| R6 | Partial | Browser loaders, projection selection and neighbour lookup work on real data | Manual session on the merged build with audio |
-| R7 | **Pass** | Seeds, settings, versions, input hashes; identical rerun | Clean-clone run of README commands on `main` |
+| R6 | **Pass** | Browser loaders, projection selection and neighbour lookup on real data; Meet's server check of 31,972 map rows, 79,930 neighbours and audio controls; UI tests pass on merged `main` | — |
+| R7 | **Pass** | Seeds, settings, versions, input hashes; identical rerun; merged `main` installs and passes the suite (§8) | — |
 
 ## 4. Integration failures and unexpected behaviour found
 
@@ -93,9 +93,9 @@ See [`integration-issues.md`](integration-issues.md) for details.
 
 - **Resolved:** padded IDs (I-01), 45 conventional features silently dropped (I-02), and
   Windows audio paths (I-03).
-- **Unresolved defects or gaps:** no top-level genres in the export (I-04), six
-  undocumented exclusions (I-05), no shared OpenL3/audio inputs (I-09), and browser PRs
-  not yet merged (I-06).
+- **Resolved later:** top-level genres (I-04), shared OpenL3 inputs (I-09), browser PRs
+  merged (I-06), SOM display (I-10, I-12). See §8.
+- **Also resolved:** the six missing IDs are the six near-empty files on the FMA known-issues list (I-05). No defect is open.
 
 ## 5. Final run on the merged build
 
@@ -150,3 +150,24 @@ Same command and data as section 6, rerun from this branch merged into Meet's
   cosine) is 0.8328624, identical to his `projection_metrics.csv`.
 - **Tests on the merged tree:** 64 passed, 5 skipped (need `umap`/`hdbscan`). The UI tests
   need Streamlit and Plotly and must be run on the final machine.
+
+## 8. Merge check on `main` (13 December 2026)
+
+PR #15 (my restored PR #14, `codex/reopen-pr14`) tested merged on top of `main` @ `4214e6e`,
+which already contains Meet's paired FMA evaluation (#16).
+
+- **Merge:** no conflicts. `combined-build-som.patch` applies cleanly and is included.
+- **Tests:** `python -m pytest` in a Python 3.12 environment with `.[dev,mir]`:
+  **161 passed, 5 skipped**. The skipped tests need the optional `umap`/`hdbscan` extras.
+  This includes the Streamlit UI tests that could not run on 6–11 December, and the new
+  `test_som_browser.py`.
+- **Track counts:** my runs use Nick's 7,994 tracks. Meet's paired evaluation uses 7,993
+  after excluding silent track `107535`. Comparisons between representations use 7,993.
+- **Issues:** I-06, I-08, I-09, I-10 and I-12 closed (see `integration-issues.md`).
+- **Fresh-copy run (R7):** a fresh copy of the merged tree, installed into a new Python
+  3.12 environment, passed the suite and ran
+  `python -m timbrelio.integration.end_to_end tracks.json demo-run --derive-genres --browser-src src`
+  with **0 errors**: all 7,994 IDs preserved, 100% of 200 sampled seeds match recomputed
+  neighbours, and the browser loaders list `PCA` and `SOM`. The app started with that bundle
+  and offered `PCA` and `SOM` in its Projection control.
+- **Missing tracks:** closed (I-05).

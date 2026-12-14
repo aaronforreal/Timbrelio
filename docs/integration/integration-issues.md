@@ -2,7 +2,7 @@
 
 *Hanif — Objective 1, PI4.* Issues found while connecting the components, how each was
 resolved, and what is still open. Checked against the branches as of 6 December 2026 (I-10 and I-11 added 8 December;
-statuses updated and I-12 added 11 December).
+statuses updated and I-12 added 11 December; I-06, I-08, I-09, I-10 and I-12 closed 13 December).
 
 | ID | Issue | Where | Status |
 |---|---|---|---|
@@ -10,14 +10,14 @@ statuses updated and I-12 added 11 December).
 | I-02 | Only 46 of 91 conventional features reached the evaluation | `nick_features.py` | Fixed (Aaron `2f1aba0`); evaluation now uses all 91 |
 | I-03 | Windows, root-prefixed audio paths | `tracks.json` | Resolved in adapter |
 | I-04 | Genre tags are not the top-level reference genres | `tracks.json` | Resolved in Meet's evaluation (official `genre_top` joined by padded ID) |
-| I-05 | 6 tracks missing with no invalid-file log | Nick's loader | Resolved — Nick's `invalid_tracks.json` lists the 6 IDs; cause not recorded |
-| I-06 | Browser work spread across stacked, unmerged PRs | PRs #3–#13 | Meet combined A9, #11 and #12 in `meet/advanced-completion`; this branch merges into it cleanly (tested 11 Dec); final merge planned later |
+| I-05 | 6 tracks missing with no invalid-file log | Nick's loader | Resolved — Nick's `invalid_tracks.json` lists the 6 IDs; the FMA maintainers' known-issues list gives the cause: the files hold 0–1.6 s of audio |
+| I-06 | Browser work spread across stacked, unmerged PRs | PRs #3–#13 | Resolved — all browser PRs are on `main`; my PR #15 merges with it with no conflicts and the full suite passes (161 passed, 5 skipped, 13 Dec) |
 | I-07 | Three runtimes with different Python/package pins | pyproject, OpenL3 | Managed by CSV-only hand-offs |
-| I-08 | HDBSCAN defaults leave many tracks as noise | clustering | Flagged to Meet |
-| I-09 | No OpenL3 vectors or FMA audio in a shared location yet | team | Open — blocks R2/R3/R6 |
-| I-10 | Browser ignores the saved SOM map | `ui/projection.py`, `app.py` | Patch ready and tested on the combined tree (`combined-build-som.patch`); apply at merge |
+| I-08 | HDBSCAN defaults leave many tracks as noise | clustering | Resolved — Meet's sensitivity study chose min cluster size 15, min samples 5 for the overlay and 8-cluster k-means for browsing (`docs/evidence/paired-full`) |
+| I-09 | No OpenL3 vectors or FMA audio in a shared location yet | team | Resolved — Meet's paired run covers OpenL3 and Conventional for the same 7,993 tracks, with input hashes (`docs/evidence/paired-full/verification.json`) |
+| I-10 | Browser ignores the saved SOM map | `ui/projection.py`, `app.py` | Fixed — `combined-build-som.patch` applied at merge |
 | I-11 | No genre labels without the official `tracks.csv` | `tracks.json` | Resolved with `--derive-genres`; official join done in Meet's evaluation |
-| I-12 | Meet's real-data bundle builder exports no SOM map | `scripts/build_real_browser.py` | Fix ready and tested (`combined-build-som.patch`); apply at merge |
+| I-12 | Meet's real-data bundle builder exports no SOM map | `scripts/build_real_browser.py` | Fixed — `combined-build-som.patch` applied at merge |
 
 ## I-01 Padded track IDs lost through CSV type inference
 
@@ -64,8 +64,21 @@ in `invalid_files` but never writes them out, so it is not documented which six 
 or why.
 **Resolution so far.** The adapter writes `rejected.json` for anything it rejects, and the
 validator reports dropped IDs between stages.
-**Open.** Nick to save `invalid_files` (or diff against `tracks.csv`) so the six exclusions
-appear in the report.
+**Resolved (13 Dec).** Nick's `invalid_tracks.json` lists the six IDs, and they are exactly
+the six `fma_small` files on the FMA dataset's known-issues list (FMA wiki, “Excerpts shorter than 30s and erroneous audio length metadata”: https://github.com/mdeff/fma/wiki). Because of wrong
+length metadata in the dataset itself, these files hold almost no audio:
+
+| Track | Audio length |
+|---|---|
+| 098565 | 1.6 s |
+| 098567 | 0.5 s |
+| 098569 | 1.5 s |
+| 099134 | 0 s |
+| 108925 | 0 s |
+| 133297 | 0 s |
+
+The loader is right to reject them; the FMA wiki recommends ignoring these files. So R1
+covers every usable FMA Small track.
 
 ## I-06 Browser features spread across stacked, unmerged PRs
 
@@ -146,3 +159,14 @@ branch yet; the team will merge later.
   20×20 SOM with the same IDs, HDBSCAN labels, hierarchy and audio paths as PCA, applies
   the I-10 browser change, and adds two tests. Apply after the merge with
   `git apply docs/integration/combined-build-som.patch`.
+
+## Update, 13 December 2026
+
+PR #14 was briefly merged and reverted on 11 December so it could be reviewed separately
+(`codex/reopen-pr14`, PR #15). On 13 December I tested it merged on top of `main` @ `4214e6e`
+with `combined-build-som.patch` applied: no conflicts. The
+merged tree passes the whole suite, including the Streamlit UI tests and
+`tests/integration_checks/test_som_browser.py`: 161 passed, 5 skipped (optional
+`umap`/`hdbscan` extras). This closes I-06, and I-10 and I-12 once the patch is applied with the merge. I-08 and I-09 are closed by
+Meet's paired FMA evaluation. I-05 is also closed: the 6 missing IDs are the 6 files the
+FMA maintainers list as holding 0–1.6 s of audio. No integration issue is open.

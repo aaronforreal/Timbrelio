@@ -1,44 +1,45 @@
-# Presentation demo — Hanif's work (runs on the `Hanif-Muktadi` branch alone)
+# Presentation demo — Hanif's work
 
-Nothing here needs the team merge. Setup: `pip install -e ".[dev,mir]"`, and Nick's
-`tracks.json` (from the `Nicks_work` branch) in the repo folder.
+Works on `main` once PR #15 is merged, or on a local copy of `codex/reopen-pr14` merged
+with `main` and `combined-build-som.patch` applied. Needs Python 3.11 or 3.12.
+
+Setup (once):
+
+```bash
+pip install -e ".[dev,mir]"
+git show origin/Nicks_work:tracks.json > tracks.json
+```
 
 ## 1. One command: Nick's export → validated browser bundle (Objectives 1 and 2)
 
 ```bash
-python -m timbrelio.integration.end_to_end tracks.json demo-run --derive-genres
+python -m timbrelio.integration.end_to_end tracks.json demo-run --derive-genres --browser-src src
 ```
 
-Leave out `--browser-src` on this branch: the browser probe needs the neighbour module
-from the combined browser, which this branch does not have. (With the combined browser,
-add `--browser-src <combined>/src` to also check that it loads the bundle.)
+About 20 seconds. Show:
 
-About 20 seconds. Show the printed R1–R7 checklist and **0 errors**, then open
-`demo-run/bundle/validation.md` (all 7,994 IDs preserved through every stage) and
-`demo-run/bundle/run.json` (seed, versions and input SHA-256 for reproducibility).
+- the printed result: **0 errors**, 2 warnings (72 tracks have no derived top-level genre;
+  audio paths are not checked without `--audio-root`);
+- `demo-run/bundle/validation.md`: all 7,994 IDs preserved through every stage, saved
+  neighbours match recomputed ones for 100% of 200 sampled seeds, the browser loaders list
+  `PCA` and `SOM`, and 50/50 sampled seeds return five neighbours;
+- `demo-run/bundle/run.json`: seed, settings, package versions and input SHA-256.
 
-## 2. The SOM map live in the browser (Objective 3, PI4)
+R1–R4 and R6 show as *partial* in this one run because it uses only the conventional
+features. The full status, using Meet's OpenL3 and UMAP runs, is in
+`docs/integration/validation-report.md` §3 and §8 (all seven pass).
 
-This branch's browser shows one map per file, so split the bundle:
+## 2. The SOM map in the browser (Objective 3, PI4)
 
 ```bash
-python scripts/split_maps.py demo-run/bundle/coordinates.csv demo-maps
+streamlit run app.py
 ```
 
-Then, in two terminals (macOS/Linux shown; on Windows PowerShell use
-`$env:TIMBRELIO_COORDINATES_PATH="demo-maps\coordinates_SOM.csv"` first):
+Switch the map between PCA, UMAP and SOM, colour by genre, and select a track to show its
+five neighbours. Talking point: the SOM spreads tracks over the grid and keeps local
+similarity best (trustworthiness at k = 5, cosine: SOM 0.940, UMAP 0.895, PCA 0.833).
 
-```bash
-TIMBRELIO_COORDINATES_PATH=demo-maps/coordinates_SOM.csv streamlit run app.py --server.port 8501
-TIMBRELIO_COORDINATES_PATH=demo-maps/coordinates_PCA.csv streamlit run app.py --server.port 8502
-```
-
-Colour by genre and filter one genre in each. Talking point: the SOM spreads tracks over
-the grid and keeps local similarity (trustworthiness 0.940 vs 0.833 for PCA at k = 5).
-Note: this older browser shows track IDs without leading zeros (I-01); the combined build
-fixes that.
-
-## 3. Results to show on slides (Objective 3)
+## 3. Figures for the slides (Objective 3)
 
 | Slide | File |
 |---|---|
@@ -52,11 +53,5 @@ fixes that.
 ## 4. Tests
 
 ```bash
-python -m pytest tests/integration_checks     # 20 passed
+python -m pytest        # 161 passed, 5 skipped (UMAP/HDBSCAN extras)
 ```
-
-## If the team merges before the presentation
-
-Merge this branch into `meet/advanced-completion` (keep both groups in `pyproject.toml`),
-then `git apply docs/integration/combined-build-som.patch`. The combined browser then has a
-PCA / UMAP / SOM switch on one page.
