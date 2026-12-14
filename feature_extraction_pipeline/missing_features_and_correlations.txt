@@ -1,0 +1,39 @@
+Ob1PI4 Missing Values:
+centroid_mean     0
+centroid_std      0
+zcr_mean          0
+zcr_std           0
+rms_mean          0
+                 ..
+contrast_std_2    0
+contrast_std_3    0
+contrast_std_4    0
+contrast_std_5    0
+contrast_std_6    0
+Length: 91
+Total missing values: 0
+
+Because total missing values is 0 I've only included what was output to the console since we know the rest are 0
+
+Correlations:
+Strongest feature correlations:
+rolloff_mean    centroid_mean     0.972507
+bandwidth_mean  rolloff_mean      0.942343
+rolloff_std     centroid_std      0.903691
+mfcc_1          centroid_mean     0.896264
+bandwidth_std   rolloff_std       0.887828
+mfcc_1          rolloff_mean      0.887387
+bandwidth_mean  centroid_mean     0.879086
+mfcc_1          bandwidth_mean    0.861966
+mfcc_std_19     mfcc_std_18       0.855750
+mfcc_std_16     mfcc_std_15       0.853676
+onset_std       onset_mean        0.853357
+contrast_4      contrast_3        0.851756
+contrast_3      contrast_2        0.850967
+mfcc_std_18     mfcc_std_17       0.850225
+mfcc_std_17     mfcc_std_16       0.844884
+mfcc_std_14     mfcc_std_13       0.839480
+zcr_mean        centroid_mean     0.838832
+mfcc_std_13     mfcc_std_12       0.831761
+mfcc_std_15     mfcc_std_14       0.827977
+mfcc_std_12     mfcc_std_11       0.823732
