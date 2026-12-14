@@ -4,8 +4,11 @@ import pandas as pd
 import numpy as np
 import json
 import os
+import time
 from track import Track
 from pathlib import Path
+
+start_time = time.time()
 
 # calculate mfcc's on a track and then get 20 means and 20 stds for that track
 def get_mfcc(track):
@@ -223,6 +226,9 @@ for file in path_og.rglob("*.mp3"):
         # Replace the old json with the new one.
         os.replace(temp_file_genre, "genre_count.json")
 
+end_time = time.time()
+
+print(f"Total runtime: {end_time - start_time:.2f} seconds")
 print("You are all done!")
 # df["genre_id"] # get column
 # df.iloc[11] # get row

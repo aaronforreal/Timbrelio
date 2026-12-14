@@ -1,0 +1,7 @@
+Full Feature Set:
+Total runtime: 18546.57 seconds
+5 hours and 9 minutes to run, 6 invalid tracks, no missing features
+
+Reduced Feature Set:
+Total runtime: 13737.84 seconds
+3 hours and 48 minutes to run, 6 invalid tracks, no missing features
