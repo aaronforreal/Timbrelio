@@ -323,7 +323,11 @@ The FMA genre labels come from the FMA tag hierarchy rather than the official
 compared track by track. Features are clip-level means and standard
 deviations, which discard temporal structure. Our feature extractor follows
 \texttt{librosa}'s definitions and defaults but is a separate implementation,
-so its values are not identical to \texttt{librosa}'s. Each SOM was trained
-once with deterministic initialization, so sensitivity to initialization was
-not measured. Future work includes comparing these results with the OpenL3
-embeddings on the same tracks.
+so its values are not identical to \texttt{librosa}'s. Five random
+initializations changed the summary measures very little, but the exact
+position of each genre on the grid changes between runs, so map locations
+should not be read as fixed. The SOM, classification and retrieval results use
+the 91 conventional features only. The team's paired evaluation shows that
+OpenL3 embeddings give higher genre precision@5 on the same tracks (58.7\%
+versus 44.3\%), so training the SOM on OpenL3 embeddings is the natural next
+step.

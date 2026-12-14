@@ -26,6 +26,7 @@ from timbrelio.ui.neighbours import (
 from timbrelio.ui.playback import PlaybackRow, comparison_playback_rows
 from timbrelio.ui.representation import compare_neighbours
 from timbrelio.ui.projection import (
+    SUPPORTED_PROJECTIONS,
     available_projections,
     coordinates_for_projection,
     default_projection,
@@ -364,7 +365,7 @@ def main() -> None:
 
 
     supported_coordinates = coordinates.loc[
-        coordinates["projection"].isin(("PCA", "UMAP"))
+        coordinates["projection"].isin(SUPPORTED_PROJECTIONS)
     ]
     representations = sorted_options(
         (supported_coordinates if not supported_coordinates.empty else coordinates)["representation"]
@@ -427,7 +428,7 @@ def main() -> None:
     if not projections:
         st.warning(
             "This artifact has no supported PCA or UMAP coordinates. Add a "
-            "`projection` column with saved `PCA` or `UMAP` rows.",
+            "`projection` column with saved `PCA`, `UMAP` or `SOM` rows.",
             icon="⚠️",
         )
         return
@@ -441,7 +442,7 @@ def main() -> None:
         key=PROJECTION_KEY,
         horizontal=True,
         disabled=len(projections) == 1,
-        help="Switch between saved coordinates; Timbrelio never fits PCA or UMAP here.",
+        help="Switch between saved coordinates; Timbrelio never fits PCA, UMAP or SOM here.",
     )
     if len(projections) == 1:
         st.caption(

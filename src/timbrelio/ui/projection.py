@@ -8,7 +8,7 @@ import pandas as pd
 
 from timbrelio.ui.data import DEFAULT_REPRESENTATION
 
-SUPPORTED_PROJECTIONS = ("PCA", "UMAP")
+SUPPORTED_PROJECTIONS = ("PCA", "UMAP", "SOM")
 
 
 def active_representation(coordinates: pd.DataFrame) -> str:

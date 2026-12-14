@@ -57,10 +57,9 @@ deterministic, and a rerun reproduces `results/*.json` exactly, apart from timin
 ## Integration
 
 - The smoke run saves a third map, `SOM`, for every representation (`--som-size`,
-  default 20). [`../integration/combined-build-som.patch`](../integration/combined-build-som.patch)
-  shows it in the combined browser and adds it to Meet's real-data bundle after the merge
-  (I-10, I-12). Before the merge, `scripts/split_maps.py` writes a SOM-only file that this
-  branch's browser can show.
+  default 20). The browser lists it next to PCA and UMAP, and Meet's real-data bundle
+  builder adds it too (I-10, I-12; `tests/integration_checks/test_som_browser.py`).
+  `scripts/split_maps.py` still writes one file per map if needed.
 - `--derive-genres` fills the browser's genre filter from the tag hierarchy until the official
   `tracks.csv` is shared (I-11).
 - `results/fma_som20_assignments.csv` gives each track's SOM unit.

@@ -16,6 +16,7 @@ UNSPECIFIED_PROJECTION = "Unspecified"
 PROJECTION_LABELS = {
     "pca": "PCA",
     "umap": "UMAP",
+    "som": "SOM",
 }
 
 

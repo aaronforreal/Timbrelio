@@ -204,7 +204,7 @@ def validate_neighbours(frame: pd.DataFrame, coordinates: pd.DataFrame | None = 
     sizes = frame.groupby(keys).size()
     short = sizes.lt(NEIGHBOUR_COUNT)
     if short.any():
-        findings.append(Finding("warning", artifact, f"{int(short.sum())} seeds have fewer than five neighbours"))
+        findings.append(Finding("error", artifact, f"{int(short.sum())} seeds have fewer than five neighbours"))
     if coordinates is not None:
         for rep, part in frame.groupby("representation"):
             on_map = set(coordinates.loc[coordinates.representation.eq(rep), "track_id"])
@@ -218,8 +218,14 @@ def validate_neighbours(frame: pd.DataFrame, coordinates: pd.DataFrame | None = 
                 findings.append(Finding("error", artifact, f"{rep}: {len(missing_seeds)} mapped tracks have no neighbour list"))
             if off_map:
                 findings.append(Finding("error", artifact, f"{rep}: {len(off_map)} neighbour/seed IDs are not on the map"))
-    if features is not None and metrics == ["distance"]:
+    if features and metrics == ["distance"]:
         findings += _check_original_space(frame, features, artifact)
+    checked = set(features or {}) if metrics == ["distance"] else set()
+    for rep in sorted(set(frame.representation) - checked):
+        reason = ("no feature table was supplied" if metrics == ["distance"]
+                  else "saved scores are similarities, so cosine distances were not recomputed")
+        findings.append(Finding("warning", artifact,
+                                f"{rep}: neighbours not verified in original space ({reason})"))
     return findings
 
 

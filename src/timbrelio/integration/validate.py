@@ -36,6 +36,7 @@ import pandas as pd
 
 from timbrelio.integration.contract import (
     FMA_SMALL_TRACKS,
+    NEIGHBOUR_COUNT,
     Finding,
     cross_stage_ids,
     read_table,
@@ -126,8 +127,52 @@ def audio_findings(coordinates: pd.DataFrame, audio_root: Path | None) -> list[F
                     + (f"; missing e.g. {missing[0]}" if missing else ""))]
 
 
+def retrieval_status(findings: list[Finding], neighbours: pd.DataFrame,
+                     coordinates: pd.DataFrame) -> tuple[str, str]:
+    """R5 status and evidence that state only the checks that actually ran.
+
+    pass    every mapped track has exactly five ranked neighbours per representation, and
+            every representation was verified against recomputed original-space neighbours
+    partial lists are complete, but at least one representation was not verified
+    fail    any neighbour error, an incomplete list, or a failed original-space check
+    """
+    neighbour_errors = [f for f in findings if f.level == "error" and "neighbours" in f.artifact]
+    reps = sorted(set(neighbours.representation)) if "representation" in neighbours else []
+    if not reps:
+        return "fail", "no neighbour lists were saved"
+    sizes = neighbours.groupby(["representation", "seed_track_id"]).size()
+    complete = []
+    for rep in reps:
+        mapped = set(coordinates.loc[coordinates.representation.eq(rep), "track_id"])
+        counts = sizes.loc[rep] if rep in sizes.index.get_level_values(0) else pd.Series(dtype=int)
+        if mapped and set(counts.index) >= mapped and counts.reindex(sorted(mapped)).eq(NEIGHBOUR_COUNT).all():
+            complete.append(rep)
+    incomplete = [rep for rep in reps if rep not in complete]
+    verified = {}
+    for f in findings:
+        if f.artifact.startswith("neighbours") and "match recomputed original-space" in f.message:
+            verified[f.message.split(":", 1)[0]] = (f.level, f.message.split(": ", 1)[1])
+    parts = []
+    if complete:
+        parts.append(f"{NEIGHBOUR_COUNT} ranked neighbours for every mapped track in {', '.join(complete)}")
+    if incomplete:
+        parts.append(f"incomplete neighbour lists in {', '.join(incomplete)}")
+    for rep in reps:
+        if rep in verified:
+            parts.append(f"{rep}: {verified[rep][1]}")
+        else:
+            parts.append(f"{rep}: not verified in original space")
+    evidence = "; ".join(parts)
+    failed_check = any(level == "error" for level, _ in verified.values())
+    if neighbour_errors or incomplete or failed_check:
+        return "fail", evidence
+    if set(verified) != set(reps):
+        return "partial", evidence
+    return "pass", evidence
+
+
 def checklist(findings: list[Finding], coordinates: pd.DataFrame, run_info: dict, probe: dict | None,
-              manifest: pd.DataFrame, track_count: int) -> list[dict]:
+              manifest: pd.DataFrame, track_count: int, neighbours: pd.DataFrame | None = None) -> list[dict]:
     def errors(*artifacts):
         return any(f.level == "error" and any(a in f.artifact for a in artifacts) for f in findings)
 
@@ -150,8 +195,11 @@ def checklist(findings: list[Finding], coordinates: pd.DataFrame, run_info: dict
     add("R3", "pass" if {"PCA", "UMAP"} <= set(projections) and len(reps) == 2 and not errors("coordinates") else "partial",
         f"projections saved: {', '.join(projections)} for {', '.join(reps)}; seed {run_info.get('seed', 'unknown')}")
     add("R4", "partial", "k-means and HDBSCAN fitted in the run; evaluation metrics are recorded by Meet's evaluate/project runs")
-    add("R5", "fail" if errors("neighbours") else "pass",
-        "five ranked neighbours per seed, recomputed and matched in standardized original space")
+    if neighbours is None:
+        add("R5", "fail" if errors("neighbours") else "partial",
+            "neighbour lists not supplied to the checklist; completeness and original-space checks not reported")
+    else:
+        add("R5", *retrieval_status(findings, neighbours, coordinates))
     if probe is None:
         add("R6", "manual", "browser loaders not run (pass --browser-src); zoom/playback need a manual session")
     else:
@@ -221,7 +269,7 @@ def validate(bundle: Path, manifest_path: Path, features: dict[str, Path], sourc
     summary = {
         "bundle": str(bundle),
         "counts": {level: sum(f.level == level for f in findings) for level in ("error", "warning", "info")},
-        "checklist": checklist(findings, coordinates, run_info, probe, manifest, track_count),
+        "checklist": checklist(findings, coordinates, run_info, probe, manifest, track_count, neighbours),
         "findings": [f.as_row() for f in findings],
         "browser_probe": probe,
         "run": {k: run_info.get(k) for k in ("seed", "projections", "umap_skipped", "track_count", "versions")},

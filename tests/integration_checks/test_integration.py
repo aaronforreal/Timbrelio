@@ -142,3 +142,47 @@ def test_validator_reports_ids_that_lost_padding(pipeline):
     pd.read_csv(path).to_csv(path, index=False)  # no dtype=str: 000002 becomes 2
     summary = validate.validate(tmp_path / "bundle", manifest, features, source_json=source)
     assert any("six-digit" in f["message"] for f in summary["findings"] if f["level"] == "error")
+
+
+def _r5(summary):
+    return next(item for item in summary["checklist"] if item["id"] == "R5")
+
+
+def test_r5_fails_when_neighbour_lists_are_incomplete(pipeline):
+    # Review on PR #15: one neighbour per seed and no feature check must not pass R5.
+    tmp_path, source, _, manifest = pipeline
+    path = tmp_path / "bundle" / "neighbours.csv"
+    neighbours = pd.read_csv(path, dtype=str)
+    neighbours[neighbours["rank"].eq("1")].to_csv(path, index=False)
+    summary = validate.validate(tmp_path / "bundle", manifest, {}, source_json=source)
+    r5 = _r5(summary)
+    assert r5["status"] == "fail"
+    assert "incomplete neighbour lists" in r5["evidence"]
+    assert "recomputed" not in r5["evidence"]
+    assert any("fewer than five neighbours" in f["message"] and f["level"] == "error"
+               for f in summary["findings"])
+
+
+def test_r5_without_feature_verification_is_partial_not_pass(pipeline):
+    tmp_path, source, _, manifest = pipeline
+    summary = validate.validate(tmp_path / "bundle", manifest, {}, source_json=source)
+    r5 = _r5(summary)
+    assert r5["status"] == "partial"
+    assert "not verified in original space" in r5["evidence"]
+    assert "recomputed" not in r5["evidence"]
+    assert any("not verified in original space" in f["message"] for f in summary["findings"])
+
+
+def test_r5_passes_only_with_complete_lists_and_original_space_check(pipeline):
+    tmp_path, source, features, manifest = pipeline
+    r5 = _r5(validate.validate(tmp_path / "bundle", manifest, features, source_json=source))
+    assert r5["status"] == "pass"
+    assert "5 ranked neighbours for every mapped track in Conventional" in r5["evidence"]
+    assert "match recomputed original-space cosine neighbours for 100.0%" in r5["evidence"]
+
+
+def test_neighbour_validator_marks_short_lists_as_errors():
+    frame = pd.DataFrame({"seed_track_id": ["000002"], "representation": ["Conventional"],
+                          "neighbour_track_id": ["000005"], "rank": [1], "distance": [0.1]})
+    errors = [f.message for f in validate_neighbours(frame) if f.level == "error"]
+    assert any("fewer than five neighbours" in m for m in errors)
