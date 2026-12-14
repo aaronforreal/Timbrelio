@@ -47,8 +47,8 @@ Evidence keys: **[V]** = validator run on the merged build, 13 Dec (`validation-
 - [x] **Auto** The browser's own loaders accept the bundle and switch between PCA and UMAP. — [V] [M]
 - [x] **Auto** Sampled seeds return five on-map neighbours with padded IDs. — [V] 50/50 seeds
 - [x] **Auto** Audio paths resolve beneath `TIMBRELIO_AUDIO_ROOT` (run with `--audio-root`). — [M] six audio controls per map checked
-- [ ] **Manual** Zoom, pan and reset work on the map.
-- [ ] **Manual** Genre and cluster filters work together, and Reset filters recovers from zero results.
+- [x] **Manual** Zoom, pan and reset work on the map. — app run on the real 7,994-track bundle, 13 Dec: the map opens in pan mode with scroll-zoom on and Plotly’s reset (home) control; no errors
+- [x] **Manual** Genre and cluster filters work together, and Reset filters recovers from zero results. — same run: all 7,994 tracks → Rock 999 → Rock + cluster 0: 33 → Reset filters: 7,994; zero-result message and recovery covered by `test_app_handles_zero_filter_results` [T]
 - [x] **Manual** Selecting a track shows its details and plays its audio. — [M] audio controls checked; [T] UI tests
 - [x] **Manual** The seed and its five neighbours play from one view, and "Locate on map" keeps the seed. — [M] five ranks and six audio controls; [T]
 - [x] **Manual** The Conventional / OpenL3 comparison view shows both lists for the same seed. — [M] eleven audio controls in comparison mode
