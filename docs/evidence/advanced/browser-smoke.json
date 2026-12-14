@@ -1,0 +1,11 @@
+{
+  "tracks": 7994,
+  "startup_seconds": 1.308,
+  "genre_filter_seconds": 0.078,
+  "reset_filters_seconds": 0.141,
+  "switch_to_pca_seconds": 0.156,
+  "hierarchy_interaction_seconds": 0.112,
+  "return_to_full_map_seconds": 0.148,
+  "environment": "macOS ARM, Streamlit AppTest server execution",
+  "scope": "Single real FMA Conventional bundle run from the integrated checkout. Each interaction rendered a Plotly map without warnings or exceptions. Timings cover server execution only."
+}

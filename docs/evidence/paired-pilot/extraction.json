@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "representation": "OpenL3",
+  "config": {
+    "input_repr": "mel128",
+    "content_type": "music",
+    "embedding_size": 512,
+    "hop_size": 0.5,
+    "batch_size": 32,
+    "duration": 30.0,
+    "seed": 42
+  },
+  "model": {
+    "backend": "openl3",
+    "weights_sha256": "a0053da4b8e729931444187cbdb0d9d318aef27345f8dc0b984cc514faea2f8c",
+    "frontend": "kapre",
+    "aggregation": "arithmetic mean over all window embeddings (float64 accumulation)",
+    "sample_rate": 48000,
+    "mono": "arithmetic channel mean",
+    "center": true,
+    "resampling": "librosa / soxr_hq",
+    "deterministic_ops": true,
+    "versions": {
+      "openl3": "0.4.2",
+      "tensorflow": "2.15.1",
+      "kapre": "0.3.5",
+      "librosa": "0.10.2.post1",
+      "soundfile": "0.12.1",
+      "soxr": "1.2.0",
+      "numpy": "1.26.4"
+    }
+  },
+  "manifest_sha256": "f7481cab0af2d489a4d313ffb579e0f967dd90157d3c3bf92dccf71c517411eb",
+  "requested_tracks": 698,
+  "successful_tracks": 698,
+  "skipped_tracks": 0,
+  "cache_hits": 698,
+  "runtime_seconds": 6.492047624953557
+}

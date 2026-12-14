@@ -1,0 +1,89 @@
+{
+  "representation": "OpenL3",
+  "seed": 43,
+  "track_count": 7993,
+  "features_sha256": "901c356e52ce3e4986f7ddd5e7feac3e818eb588446e53839ba87025ce716657",
+  "eligible_seeds": 7993,
+  "precision_at_5": 0.5867884398848994,
+  "configurations": {
+    "baseline": {
+      "seed": 43,
+      "neighbors": 5,
+      "umap_neighbors": 15,
+      "umap_min_dist": 0.1,
+      "clusters": 8,
+      "min_cluster_size": 15,
+      "min_samples": 5
+    },
+    "umap-n30": {
+      "seed": 43,
+      "neighbors": 5,
+      "umap_neighbors": 30,
+      "umap_min_dist": 0.1,
+      "clusters": 8,
+      "min_cluster_size": 15,
+      "min_samples": 5
+    },
+    "umap-dist05": {
+      "seed": 43,
+      "neighbors": 5,
+      "umap_neighbors": 15,
+      "umap_min_dist": 0.5,
+      "clusters": 8,
+      "min_cluster_size": 15,
+      "min_samples": 5
+    },
+    "hdb-size30": {
+      "seed": 43,
+      "neighbors": 5,
+      "umap_neighbors": 15,
+      "umap_min_dist": 0.1,
+      "clusters": 8,
+      "min_cluster_size": 30,
+      "min_samples": 5
+    },
+    "hdb-samples10": {
+      "seed": 43,
+      "neighbors": 5,
+      "umap_neighbors": 15,
+      "umap_min_dist": 0.1,
+      "clusters": 8,
+      "min_cluster_size": 15,
+      "min_samples": 10
+    }
+  },
+  "representation_metadata": {
+    "config": {
+      "input_repr": "mel128",
+      "content_type": "music",
+      "embedding_size": 512,
+      "hop_size": 0.5,
+      "batch_size": 32,
+      "duration": 30.0,
+      "seed": 42
+    },
+    "model": {
+      "backend": "openl3",
+      "weights_sha256": "a0053da4b8e729931444187cbdb0d9d318aef27345f8dc0b984cc514faea2f8c",
+      "frontend": "kapre",
+      "aggregation": "arithmetic mean over all window embeddings (float64 accumulation)",
+      "sample_rate": 48000,
+      "mono": "arithmetic channel mean",
+      "center": true,
+      "resampling": "librosa / soxr_hq",
+      "deterministic_ops": true,
+      "versions": {
+        "openl3": "0.4.2",
+        "tensorflow": "2.15.1",
+        "kapre": "0.3.5",
+        "librosa": "0.10.2.post1",
+        "soundfile": "0.12.1",
+        "soxr": "1.2.0",
+        "numpy": "1.26.4"
+      }
+    },
+    "requested_tracks": 7994,
+    "successful_tracks": 7993,
+    "skipped_tracks": 1
+  }
+}

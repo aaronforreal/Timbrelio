@@ -1,0 +1,13 @@
+operation,seconds,build,machine,track_count,state
+extraction,6.492047624953557,7b8cd2ae4a0de6657ed82b2ab90be8f23091dc6b,Darwin arm64,698,cache hits 698 of 698
+startup,0.39685337501578033,7b8cd2ae4a0de6657ed82b2ab90be8f23091dc6b,Darwin arm64,698,first AppTest render
+filter,0.040346833993680775,7b8cd2ae4a0de6657ed82b2ab90be8f23091dc6b,Darwin arm64,698,warm AppTest
+selection,0.08242366701597348,7b8cd2ae4a0de6657ed82b2ab90be8f23091dc6b,Darwin arm64,698,warm AppTest
+filter,0.036190834012813866,7b8cd2ae4a0de6657ed82b2ab90be8f23091dc6b,Darwin arm64,698,warm AppTest
+selection,0.06829125003423542,7b8cd2ae4a0de6657ed82b2ab90be8f23091dc6b,Darwin arm64,698,warm AppTest
+filter,0.04012116603553295,7b8cd2ae4a0de6657ed82b2ab90be8f23091dc6b,Darwin arm64,698,warm AppTest
+selection,0.11445325001841411,7b8cd2ae4a0de6657ed82b2ab90be8f23091dc6b,Darwin arm64,698,warm AppTest
+filter,0.03850762499496341,7b8cd2ae4a0de6657ed82b2ab90be8f23091dc6b,Darwin arm64,698,warm AppTest
+selection,0.07513254199875519,7b8cd2ae4a0de6657ed82b2ab90be8f23091dc6b,Darwin arm64,698,warm AppTest
+filter,0.059948082955088466,7b8cd2ae4a0de6657ed82b2ab90be8f23091dc6b,Darwin arm64,698,warm AppTest
+selection,0.12158241699216887,7b8cd2ae4a0de6657ed82b2ab90be8f23091dc6b,Darwin arm64,698,warm AppTest

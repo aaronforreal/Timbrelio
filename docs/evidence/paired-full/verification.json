@@ -1,0 +1,28 @@
+{
+  "build": "0e71110a3902064f0b1e8c8861b3a212374b24d0",
+  "tracks": 7993,
+  "common_seeds": 7993,
+  "precision_at_5": {
+    "Conventional": 0.44273739522081823,
+    "OpenL3": 0.5867884398848994
+  },
+  "seeds": [
+    42,
+    43
+  ],
+  "inputs_sha256": {
+    "conventional": "b333d3e78ddd778ad1daf2f983d112bebdbe25bef115f1d6cb6cf6b7c81444bd",
+    "openl3": "901c356e52ce3e4986f7ddd5e7feac3e818eb588446e53839ba87025ce716657",
+    "manifest": "545471015027b4f14af331320569fc1c3408e327ced45a417935afba826700f9"
+  },
+  "cache": "cache hits 698 of 7994",
+  "selection_ids": [
+    "000002",
+    "000005",
+    "000010",
+    "000140",
+    "000141"
+  ],
+  "cluster_overlay": "baseline k-means",
+  "scope": "Streamlit server reruns with injected selection and audio controls"
+}
